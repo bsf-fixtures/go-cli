@@ -6,7 +6,17 @@
     "product_work": 5.422,
     "definition": 0.9122
   },
-  "inflight": [],
+  "inflight": [
+    {
+      "key": "46508161812-1-score",
+      "pipeline": "definition",
+      "role": "scorer",
+      "model": "claude-haiku-5-5",
+      "agent_ceiling_usd": 1.83,
+      "detection_ceiling_usd": 0.83,
+      "started_at": "2026-11-30T20:39:14.318Z"
+    }
+  ],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -30,5 +40,5 @@
     "46165355644-1-score",
     "46285041230-1-score"
   ],
-  "updated_at": "2026-11-29T16:42:03.335Z"
+  "updated_at": "2026-11-30T20:39:14.318Z"
 }
