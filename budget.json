@@ -2,19 +2,9 @@
   "schema": "budget/2",
   "month": "2026-12",
   "spent_usd": {
-    "definition": 0.1785
+    "definition": 0.2667
   },
-  "inflight": [
-    {
-      "key": "47376850140-1-score",
-      "pipeline": "definition",
-      "role": "scorer",
-      "model": "claude-haiku-5-5",
-      "agent_ceiling_usd": 1.83,
-      "detection_ceiling_usd": 0.83,
-      "started_at": "2026-12-04T16:32:35.144Z"
-    }
-  ],
+  "inflight": [],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -39,7 +29,8 @@
     "46285041230-1-score",
     "46508161812-1-score",
     "46815417613-1-score",
-    "47077713617-1-score"
+    "47077713617-1-score",
+    "47376850140-1-score"
   ],
-  "updated_at": "2026-12-04T16:32:35.144Z"
+  "updated_at": "2026-12-04T16:36:20.913Z"
 }
