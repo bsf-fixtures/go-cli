@@ -8,9 +8,8 @@
   "started_at": "2026-12-07T05:44:14.781Z",
   "actions_run": 47758429661,
   "phase": {
-    "name": "waiting_on_checks",
-    "since": "2026-12-07T05:53:21.003Z",
-    "next": "the gates' verdict"
+    "name": "handing_over",
+    "since": "2026-12-07T05:53:49.266Z"
   },
   "phases": [
     {
@@ -26,9 +25,14 @@
     {
       "name": "waiting_on_checks",
       "at": "2026-12-07T05:53:21.003Z",
+      "ended_at": "2026-12-07T05:53:49.266Z"
+    },
+    {
+      "name": "handing_over",
+      "at": "2026-12-07T05:53:49.266Z",
       "ended_at": null
     }
   ],
   "cost_usd_so_far": 0.1514,
-  "updated_at": "2026-12-07T05:53:21.003Z"
+  "updated_at": "2026-12-07T05:53:49.266Z"
 }
