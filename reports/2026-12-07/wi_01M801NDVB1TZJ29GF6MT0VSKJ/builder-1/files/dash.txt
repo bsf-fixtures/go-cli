@@ -1,0 +1,3 @@
+$ printf "2026-11-20 site 1h30m\n2026-11-20 - 45m\n" | ./tally
+tally: line 2: "-" is not a project name like site
+exit=1
