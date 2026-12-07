@@ -1,6 +1,6 @@
 {
   "schema": "ledger/1",
-  "updated_at": "2026-12-07T05:32:05.385Z",
+  "updated_at": "2026-12-07T05:32:46.310Z",
   "open": [
     {
       "work_item": "wi_01M7Z7DACK3FBVDMX3XHEWT52Z",
@@ -62,10 +62,11 @@
     {
       "work_item": "wi_01M81ZB8NQBT90V9KA4MV6Z8HR",
       "pipeline": "definition",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "created_at": "2026-11-22T15:52:39.351Z",
-      "fingerprint": "sha256:59c950aa04dcdaa004aee4b0baf5bde5a9979a1efc120ec2559d33110cadda92"
+      "fingerprint": "sha256:59c950aa04dcdaa004aee4b0baf5bde5a9979a1efc120ec2559d33110cadda92",
+      "last_error": null
     },
     {
       "work_item": "wi_01M81ZB8NQYZPWV5SS97AMHYBD",
