@@ -14,13 +14,15 @@
   "body": "missing_evidence is something the agent did not know, which a context or model change addresses\n\nRuns:\n- run_01M7Z7WF8G0170B4699R3CBDHN\n- run_01M7ZF3TW97YZZ10TXRA4Z36G1",
   "priority": "normal",
   "fingerprint": "sha256:bdee48421b02dbf1e3968fd6910f55fd37632873dbd8f54217ca726e3c9a838e",
-  "status": "queued",
+  "status": "running",
   "runs": [
     "run_01M7Z7WF8G0170B4699R3CBDHN",
-    "run_01M7ZF3TW97YZZ10TXRA4Z36G1"
+    "run_01M7ZF3TW97YZZ10TXRA4Z36G1",
+    "run_01M97FVG2PY2FWR7D35FRBTRBJ"
   ],
   "pr": null,
   "parent": null,
   "related": [],
-  "spec": null
+  "spec": null,
+  "last_error": null
 }
