@@ -20,7 +20,7 @@
     "run_01M97FSRC9772BDB84XRJ1NH76",
     "run_01M97GG0NXQNBRFBFKA40PQCQ6"
   ],
-  "pr": 34,
+  "pr": 38,
   "parent": null,
   "related": [],
   "spec": {
@@ -85,7 +85,8 @@
   },
   "last_error": null,
   "previous_prs": [
-    22
+    22,
+    34
   ],
   "reverifies": 0,
   "gate_reruns": 0
