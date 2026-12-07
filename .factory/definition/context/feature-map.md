@@ -17,8 +17,8 @@ no database.
 
 | Folder | Owns | Depends on |
 | --- | --- | --- |
-| `internal/tally/` | The whole domain: `Entry` and `Total`, `Parse` (one line per entry, blank and `#` lines skipped, a malformed line returned as an error naming its line number), `Totals` (sum per project, largest first, ties by name), `Format` (minutes as `1h05m`). | Standard library only: `bufio`, `fmt`, `io`, `sort`, `strings`, `time`. |
-| `cmd/tally/` | The executable: choosing stdin or `os.Args[1]`, opening the file, reporting an error on stderr as `tally: …` and exiting 1, and printing each total in a `%-20s` column. | `internal/tally`; standard library `fmt`, `io`, `os`. |
+| `internal/tally/` | The whole domain: `Entry` and `Total`, `Parse` (one line per entry, blank and `#` lines skipped, a malformed line returned as an error naming its line number), `Totals` (sum per project, largest first, ties by name), `ProjectTotal` (one named project's sum, zero when no entry names it), `Format` (minutes as `1h05m`). | Standard library only: `bufio`, `fmt`, `io`, `sort`, `strings`, `time`. |
+| `cmd/tally/` | The executable: parsing the `--project NAME` flag (print only that project's total), choosing stdin or the first positional argument, opening the file, reporting an error on stderr as `tally: …` and exiting 1, and printing each total in a `%-20s` column. | `internal/tally`; standard library `flag`, `fmt`, `io`, `os`. |
 
 ## Shared
 
@@ -39,7 +39,7 @@ no database.
   `internal/tally` where they are testable without a process; `cmd/tally`
   should only wire a reader to a writer and turn an error into an exit code.
 - **Tests sit beside the code** as `*_test.go` in the same package.
-  `internal/tally/tally_test.go` is the only test file in the repo.
+  `internal/tally/tally_test.go` holds the domain tests.
 
 ## Not in this repo
 
@@ -48,7 +48,7 @@ no database.
 - No third-party dependency of any kind: `go.mod` has no `require` block and
   there is no `go.sum`. Everything is the Go standard library.
 - No configuration surface: no environment variable is read, no config file
-  is parsed, no `flag` is registered. Input is stdin or one positional path.
+  is parsed, the only `flag` is `--project`. Input is stdin or one positional path.
 - No Dockerfile, compose file, devcontainer or deploy script.
 - No `internal/` package other than `tally`, and no second command.
 - The `.factory/` tree and the `factory-*` workflows are the factory's own

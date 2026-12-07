@@ -77,10 +77,10 @@ Things a reviewer would ask for that no rule states.
 - **`cmd/tally` has no tests, and that is a known gap, not a licence.** If
   you change `cmd/tally/main.go`, add the test file — the coverage gate asks
   for 80% on changed lines and package `main` currently reports 0.0%.
-- **Prefer extending `Parse`'s vocabulary over adding a flag.** There is no
-  `flag` usage anywhere in this repo; a command-line option is a new surface
-  with no precedent here and should be a deliberate decision, not a default
-  way to make something configurable.
+- **Prefer extending `Parse`'s vocabulary over adding a flag.** The only
+  flag is `--project` in `cmd/tally/main.go`; any other command-line option
+  is a new surface and should be a deliberate decision, not a default way to
+  make something configurable.
 
 ## Deliberate exceptions
 
