@@ -1,24 +1,24 @@
 {
   "role": "builder",
-  "attempt": 3,
+  "attempt": 1,
   "report": {
     "schema": "pr-report/1",
     "summary": [
-      "Parse rejects a timesheet line whose project is `-`, naming the line.",
-      "Why: `-` was accepted as a project literally named `-`.",
-      "Users see `tally: line 2: \"-\" is not a project name like site` on stderr and exit 1."
+      "A timesheet line whose project is `-` is now an error naming the line.",
+      "Why: it was silently totalled as a project called `-`.",
+      "Seen on stderr as `tally: line 2: \"-\" is not a project name like site`, exit 1."
     ],
     "blocks": [
       {
-        "type": "diagram",
-        "title": "Parse checks per line",
-        "mermaid": "flowchart LR\n  A[fields] --> B[day] --> C{project is -?} -->|yes| E[error with line number]\n  C -->|no| D[duration] --> F[entry]"
+        "type": "file",
+        "file": "files/dash.txt",
+        "caption": "Built binary on a timesheet with a `-` project"
       }
     ],
     "focus": [
       {
-        "title": "New check in Parse",
-        "detail": "Only the exact field `-` is rejected; names containing `-` are unchanged.",
+        "title": "One new check in Parse",
+        "detail": "Only the exact field `-` is rejected; `my-site` still works.",
         "files": [
           "internal/tally/tally.go"
         ]
@@ -27,9 +27,28 @@
     "technical": "technical.md",
     "conceptual": "conceptual.md"
   },
-  "media_commit": "0fa2b3f2cc6469c13c12f71c65cfbf0ef3d78214",
-  "media_prefix": "reports/wi_01M801NDVB1TZJ29GF6MT0VSKJ/builder-3",
-  "inline": {},
+  "media_commit": "0f0d11d91d637d29396b7b60e45946e7ddc7f49a",
+  "media_prefix": "reports/2026-12-07/wi_01M801NDVB1TZJ29GF6MT0VSKJ/builder-1",
+  "inline": {
+    "files/dash.txt": "$ printf \"2026-11-20 site 1h30m\\n2026-11-20 - 45m\\n\" | ./tally\ntally: line 2: \"-\" is not a project name like site\nexit=1\n"
+  },
+  "manifest": {
+    "schema": "evidence-manifest/1",
+    "artifacts": [
+      {
+        "id": "files/dash.txt",
+        "kind": "capture",
+        "file": "files/dash.txt",
+        "commit": "ddef1b43a1097fce2cfd36050831f7c37e212735",
+        "check": null,
+        "observed": "holds",
+        "route": null,
+        "viewport": null,
+        "line": "Stderr names line 2, nothing on stdout, exit 1.",
+        "role": "builder"
+      }
+    ]
+  },
   "problems": [],
-  "stored_at": "2026-11-21T22:14:53.180Z"
+  "stored_at": "2026-12-07T05:46:16.712Z"
 }

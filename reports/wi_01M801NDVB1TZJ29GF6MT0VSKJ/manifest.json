@@ -1,0 +1,18 @@
+{
+  "schema": "evidence-manifest/1",
+  "media_prefix": "reports/2026-12-07/wi_01M801NDVB1TZJ29GF6MT0VSKJ/builder-1",
+  "artifacts": [
+    {
+      "id": "files/dash.txt",
+      "kind": "capture",
+      "file": "files/dash.txt",
+      "commit": "ddef1b43a1097fce2cfd36050831f7c37e212735",
+      "check": null,
+      "observed": "holds",
+      "route": null,
+      "viewport": null,
+      "line": "Stderr names line 2, nothing on stdout, exit 1.",
+      "role": "builder"
+    }
+  ]
+}
