@@ -8,25 +8,67 @@
 #
 # This is detection, not prevention. Setup says so plainly rather than
 # implying the factory is enforcing something it cannot.
+#
+# Where the code that judges comes from: the runner and the definition are read
+# from the default branch, never from the commit being audited, because a
+# commit can edit them. That leaves one honest gap: a change that edits the
+# runner AND reached the default branch without review is itself the new
+# default branch. It is why the factory's own paths are protected files that a
+# person must approve. What this workflow does with its token is bounded: it
+# records, opens an issue, and where enabled opens a revert pull request. Its
+# token is scoped to this repository and has no workflows permission, so it
+# cannot edit the workflows that judge.
 name: factory-audit
 
+#
+# A person can merge seconds after a push, before the gates have run on the
+# pull request's head. The audit on that push waits for them (up to twenty
+# minutes after the merge), and a gates run that finishes later settles it
+# again through workflow_run. The run is green whatever it finds: what needs
+# a person is a neutral factory/audit check and an amber item on the
+# dashboard. Only an audit that could not run is red.
 on:
   push:
     branches: [main, master]
+  workflow_run:
+    workflows: [factory-gates]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: factory-audit-${{ github.sha }}
+  group: factory-audit-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
-  audit:
+  # A gates run on a pull request that is still open settles nothing. Asking
+  # GitHub takes a second; checking out and minting a token would not.
+  merged:
+    if: github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.ask.outputs.merged }}
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD/pulls" --jq '[.[] | select(.merged_at != null)] | length' || echo 0)
+          echo "merged=$([ "$n" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  audit:
+    needs: [merged]
+    if: always() && (github.event_name != 'workflow_run' || needs.merged.outputs.merged == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       # The runner that judges a change must not come from the change. A pull
@@ -34,7 +76,7 @@ jobs:
       # .factory/bin, so it is taken from the default branch and parked outside the
       # workspace, which is the only directory the agent sandbox can write to.
       - name: Fetch the factory runner from the default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: .factory-trusted
@@ -58,10 +100,16 @@ jobs:
           echo "BSF_TRUSTED_ROOT=$RUNNER_TEMP/bsf-trusted" >> "$GITHUB_ENV"
           rm -rf .factory-trusted
           echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+          chmod +x "$RUNNER_TEMP/bsf/"*
           "$RUNNER_TEMP/bsf/bsf" --version
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
       - name: Mint a token
         id: token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
@@ -82,4 +130,10 @@ jobs:
           # The App's own login, from the token step, so its approvals and
           # change requests are recognised without a variable to keep in sync.
           FACTORY_APP_LOGINS: ${{ steps.token.outputs.app-slug }}[bot]
-        run: bsf audit --commit "${{ github.sha }}"
+          HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            bsf audit --gates-head "$HEAD"
+          else
+            bsf audit --commit "${{ github.sha }}"
+          fi

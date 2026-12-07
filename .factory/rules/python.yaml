@@ -38,15 +38,6 @@ tools:
   check: mypy .
   fix: null
   native_baseline: null
-- id: gitleaks
-  kind: secrets
-  detect:
-  - .gitleaks.toml
-  config_file: .gitleaks.toml
-  install: '# gitleaks runs as a pinned action in CI'
-  check: gitleaks detect --no-banner --redact
-  fix: null
-  native_baseline: null
 - id: semgrep
   kind: dataflow
   detect:
@@ -137,6 +128,11 @@ rules:
   tool: semgrep
   config:
     semgrep:
+      id: request-data-reaches-shell
+      languages:
+      - python
+      severity: ERROR
+      message: "A value from the request reaches a shell command, so whoever sends the request chooses part of what the shell runs. Passing the same value as an argument list is safe."
       mode: taint
       pattern-sources:
       - pattern: request.args.get(...)

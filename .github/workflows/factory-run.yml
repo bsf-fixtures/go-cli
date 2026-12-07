@@ -9,6 +9,9 @@
 # Gate retries are this workflow re-dispatching itself for attempt n+1, so each
 # attempt's cost is billed and reported separately.
 name: factory-run
+# The work item in the run's name: the rollup reads which items have a run
+# queued or going from this, before the run has written anything itself.
+run-name: factory-run ${{ inputs.work_item }} (attempt ${{ inputs.attempt }})
 
 on:
   workflow_dispatch:
@@ -55,19 +58,21 @@ jobs:
       pipeline: ${{ steps.plan.outputs.pipeline }}
       protected_files_policy: ${{ steps.plan.outputs.protected_files_policy }}
       needs_triage: ${{ steps.plan.outputs.needs_triage }}
+      skip_triage: ${{ steps.plan.outputs.skip_triage }}
+      needs_reproduce: ${{ steps.plan.outputs.needs_reproduce }}
       # Proceed only once the run has claimed the item: a run that could not
       # (the item was already taken, or escalated) starts no role.
       proceed: ${{ steps.start.outputs.run_id != '' && steps.plan.outputs.proceed == 'true' }}
       run_id: ${{ steps.start.outputs.run_id }}
       host_access: ${{ steps.plan.outputs.host_access }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # The runner that judges a change must not come from the change. A pull
       # request, a merge-group commit or an agent's workspace can all modify
       # .factory/bin, so it is taken from the default branch and parked outside the
       # workspace, which is the only directory the agent sandbox can write to.
       - name: Fetch the factory runner from the default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: .factory-trusted
@@ -91,13 +96,20 @@ jobs:
           echo "BSF_TRUSTED_ROOT=$RUNNER_TEMP/bsf-trusted" >> "$GITHUB_ENV"
           rm -rf .factory-trusted
           echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+          chmod +x "$RUNNER_TEMP/bsf/"*
           "$RUNNER_TEMP/bsf/bsf" --version
       - name: Read each role's model from factory.yaml
         id: models
         run: bsf models
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_MODEL: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app,model
       - name: Mint a down-scoped token for this job
         id: token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
@@ -119,20 +131,50 @@ jobs:
         run: bsf run plan "$WORK_ITEM" --attempt "$ATTEMPT" --reason "$REASON"
       - name: Mint a token for claiming the work item
         id: write-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
           permission-contents: write
+          permission-actions: write
+          # Saying what a retry did, on the PR it is about.
+          permission-issues: write
+          permission-pull-requests: write
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
+      # A retry of a change already waiting in review (Retry on a draft whose
+      # verification failed) is the next attempt on its PR, not attempt 1 of a
+      # new build. Without this the run found the item `in_review`, started
+      # nothing, and finished green: a retry that silently did nothing.
+      - name: Hand a retry of a reviewed change to the builder
+        id: resume
+        env:
+          GH_TOKEN: ${{ steps.write-token.outputs.token }}
+          WORK_ITEM: ${{ inputs.work_item }}
+          ATTEMPT: ${{ inputs.attempt }}
+          REASON: ${{ inputs.reason }}
+        run: bsf run resume "$WORK_ITEM" --attempt "$ATTEMPT" --reason "$REASON"
+      # Before any model runs. A name with no decision leaves this item queued.
+      - name: Settings still waiting
+        id: env
+        if: steps.resume.outputs.handed_on != 'true'
+        env:
+          FACTORY_SANDBOX_ENV: ${{ secrets.FACTORY_SANDBOX_ENV }}
+          GH_TOKEN: ${{ steps.write-token.outputs.token }}
+          INPUTS: ${{ toJson(github.event.inputs) }}
+        run: |
+          if bsf env scan --hold factory-run.yml --inputs "$INPUTS"; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
       # Moves the item off queued, so intake and rollup stop dispatching it,
       # and records the run as live, which is what the concurrency cap counts.
       # Not when the budget cannot cover this run's largest step: the item
       # stays queued, unclaimed, and dispatch leaves it until it fits.
       - name: Claim the work item for this run
         id: start
-        if: steps.plan.outputs.budget_wait != 'true'
+        if: steps.resume.outputs.handed_on != 'true' && steps.plan.outputs.budget_wait != 'true' && steps.env.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ steps.write-token.outputs.token }}
           WORK_ITEM: ${{ inputs.work_item }}
@@ -144,6 +186,8 @@ jobs:
         run: bsf run start "$WORK_ITEM" --attempt "$ATTEMPT" --escalate "$ESCALATE" --first-step "$FIRST_STEP" --reason "$REASON" --pr "$PR"
 
   triage:
+    # The decision only: no app, no browser, no sandbox. Reproducing a bug is
+    # the reproduce job below, which runs the full triage role for bugs alone.
     needs: plan
     if: needs.plan.outputs.needs_triage == 'true' && needs.plan.outputs.proceed == 'true'
     # What the compiled role's own jobs request. A caller must grant at
@@ -156,7 +200,7 @@ jobs:
       id-token: write
       issues: write
       pull-requests: write
-    uses: ./.github/workflows/factory-role-triage.lock.yml
+    uses: ./.github/workflows/factory-role-triage-light.lock.yml
     with:
       budget_key: ${{ github.run_id }}-${{ github.run_attempt }}-triage
       model: ${{ needs.plan.outputs.model_triage }}
@@ -181,15 +225,24 @@ jobs:
     secrets:
       FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
 
-  triaged:
+  # A failed triage must not look like success, and a triage that only failed
+  # in gh-aw's closing report must not stop the run. When triage decides to
+  # proceed it has nothing to emit, so gh-aw's conclusion job reports it
+  # "could not complete" and the whole called workflow fails although the
+  # agent finished. This job looks at the jobs, and either lets the run carry
+  # on (recovered) or queues the item again through the requeue counter.
+  triage-failed:
     needs: [plan, triage, triage-budget]
-    if: always() && needs.triage.result == 'success'
+    if: always() && needs.triage.result == 'failure'
     runs-on: ubuntu-latest
     outputs:
-      proceed: ${{ steps.status.outputs.proceed }}
+      recovered: ${{ steps.fail.outputs.recovered }}
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Fetch the factory runner from the default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: .factory-trusted
@@ -204,13 +257,67 @@ jobs:
           cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
           rm -rf .factory-trusted
           echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
-      - name: Mint a token for reading the work item
+          chmod +x "$RUNNER_TEMP/bsf/"*
+          "$RUNNER_TEMP/bsf/bsf" --version
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
+      - name: Mint a token for the work item and its issue
         id: token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
-          permission-contents: read
+          permission-contents: write
+          permission-issues: write
+          permission-actions: read
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Recover, or queue the item again
+        id: fail
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          WORK_ITEM: ${{ inputs.work_item }}
+        run: bsf run fail-step "$WORK_ITEM" --step triage
+
+  triaged:
+    needs: [plan, triage, triage-budget, triage-failed]
+    if: always() && (needs.triage.result == 'success' || needs.triage-failed.outputs.recovered == 'true')
+    runs-on: ubuntu-latest
+    outputs:
+      proceed: ${{ steps.status.outputs.proceed }}
+    steps:
+      - name: Fetch the factory runner from the default branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .factory-trusted
+          sparse-checkout: |
+            .factory/bin
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Put the trusted runner on PATH
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bsf"
+          cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
+          rm -rf .factory-trusted
+          echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
+      - name: Mint a token for reading the work item
+        id: token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-actions: read
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
       - name: Read what triage decided
@@ -218,7 +325,140 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           WORK_ITEM: ${{ inputs.work_item }}
-        run: bsf run status "$WORK_ITEM"
+        run: bsf run status "$WORK_ITEM" --ran triage
+
+
+  # A bug with a chosen kind talks to the requester first (without booting a
+  # sandbox), and reproduces the bug in the sandbox only once the conversation
+  # has settled.
+  reproduce:
+    needs: [plan, triage, triaged, triage-budget]
+    if: >-
+      always() && needs.plan.outputs.proceed == 'true' &&
+      needs.plan.outputs.needs_reproduce == 'true' &&
+      (needs.triage.result == 'skipped' || needs.triaged.outputs.proceed == 'true')
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/factory-role-triage.lock.yml
+    with:
+      budget_key: ${{ github.run_id }}-${{ github.run_attempt }}-reproduce
+      model: ${{ needs.plan.outputs.model_triage }}
+      work_item: ${{ inputs.work_item }}
+      pipeline: ${{ needs.plan.outputs.pipeline }}
+      attempt: ${{ fromJSON(inputs.attempt) }}
+    secrets: inherit
+
+  reproduce-budget:
+    needs: reproduce
+    if: always() && needs.reproduce.result != 'skipped'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/factory-budget-settle.yml
+    with:
+      key: ${{ github.run_id }}-${{ github.run_attempt }}-reproduce
+    secrets:
+      FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+
+  reproduce-failed:
+    needs: [plan, reproduce, reproduce-budget]
+    if: always() && needs.reproduce.result == 'failure'
+    runs-on: ubuntu-latest
+    outputs:
+      recovered: ${{ steps.fail.outputs.recovered }}
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Fetch the factory runner from the default branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .factory-trusted
+          sparse-checkout: |
+            .factory/bin
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Put the trusted runner on PATH
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bsf"
+          cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
+          rm -rf .factory-trusted
+          echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+          chmod +x "$RUNNER_TEMP/bsf/"*
+          "$RUNNER_TEMP/bsf/bsf" --version
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
+      - name: Mint a token for the work item and its issue
+        id: token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-actions: read
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Recover, or queue the item again
+        id: fail
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          WORK_ITEM: ${{ inputs.work_item }}
+        run: bsf run fail-step "$WORK_ITEM" --step reproduce
+
+  reproduced:
+    needs: [plan, reproduce, reproduce-budget, reproduce-failed]
+    if: always() && (needs.reproduce.result == 'success' || needs.reproduce-failed.outputs.recovered == 'true')
+    runs-on: ubuntu-latest
+    outputs:
+      proceed: ${{ steps.status.outputs.proceed }}
+    steps:
+      - name: Fetch the factory runner from the default branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .factory-trusted
+          sparse-checkout: |
+            .factory/bin
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Put the trusted runner on PATH
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bsf"
+          cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
+          rm -rf .factory-trusted
+          echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
+      - name: Mint a token for reading the work item
+        id: token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-actions: read
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Read what bug reproduction decided
+        id: status
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          WORK_ITEM: ${{ inputs.work_item }}
+        run: bsf run status "$WORK_ITEM" --ran reproduce
 
   # Hardening starts here instead of at triage: its intent comes from a found
   # weakness, not a request. Nothing called this role before, so the hardening
@@ -259,12 +499,61 @@ jobs:
     secrets:
       FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
 
+  # A hardener that opened no pull request hands on to the spec, but only if
+  # its agent ran: a refused one ends its caller job as a success too.
+  hardened:
+    needs: [plan, hardener, hardener-budget]
+    if: always() && needs.hardener.result == 'success' && needs.hardener.outputs.created_pr_number == ''
+    runs-on: ubuntu-latest
+    outputs:
+      proceed: ${{ steps.status.outputs.proceed }}
+    steps:
+      - name: Fetch the factory runner from the default branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .factory-trusted
+          sparse-checkout: |
+            .factory/bin
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Put the trusted runner on PATH
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bsf"
+          cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
+          rm -rf .factory-trusted
+          echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
+      - name: Mint a token for reading the work item
+        id: token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-actions: read
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Was the hardener agent run
+        id: status
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          WORK_ITEM: ${{ inputs.work_item }}
+        run: bsf run status "$WORK_ITEM" --ran hardener
+
+
   spec:
-    needs: [plan, triage, triaged, hardener, triage-budget, hardener-budget]
+    needs: [plan, triage, triaged, reproduce, reproduced, hardener, hardened, triage-budget, reproduce-budget, hardener-budget]
     if: >-
       always() && needs.plan.outputs.proceed == 'true' && needs.plan.outputs.needs_spec == 'true' &&
       (needs.triage.result == 'skipped' || needs.triaged.outputs.proceed == 'true') &&
-      (needs.hardener.result == 'success' || needs.hardener.result == 'skipped') &&
+      (needs.reproduce.result == 'skipped' || needs.reproduced.outputs.proceed == 'true') &&
+      (needs.hardener.result == 'skipped' || needs.hardened.outputs.proceed == 'true') &&
       needs.hardener.outputs.created_pr_number == ''
     # What the compiled role's own jobs request. A caller must grant at
     # least this, or GitHub refuses to start the run; derived from the lock
@@ -301,12 +590,61 @@ jobs:
     secrets:
       FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
 
+  # The build follows a spec only when the spec agent ran: a refused one ends
+  # its caller job as a success, with no spec written.
+  specced:
+    needs: [plan, spec, spec-budget]
+    if: always() && needs.spec.result == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      proceed: ${{ steps.status.outputs.proceed }}
+    steps:
+      - name: Fetch the factory runner from the default branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .factory-trusted
+          sparse-checkout: |
+            .factory/bin
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Put the trusted runner on PATH
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bsf"
+          cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
+          rm -rf .factory-trusted
+          echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
+      - name: Mint a token for reading the work item
+        id: token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-actions: read
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Was the spec agent run
+        id: status
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          WORK_ITEM: ${{ inputs.work_item }}
+        run: bsf run status "$WORK_ITEM" --ran spec
+
+
   build:
-    needs: [plan, triage, triaged, spec, triage-budget, spec-budget]
+    needs: [plan, triage, triaged, reproduce, reproduced, spec, specced, triage-budget, reproduce-budget, spec-budget]
     if: >-
       always() && needs.plan.outputs.proceed == 'true' &&
       (needs.triage.result == 'skipped' || needs.triaged.outputs.proceed == 'true') &&
-      (needs.spec.result == 'success' || (needs.spec.result == 'skipped' && needs.plan.outputs.needs_spec != 'true')) &&
+      (needs.reproduce.result == 'skipped' || needs.reproduced.outputs.proceed == 'true') &&
+      (needs.specced.outputs.proceed == 'true' || (needs.spec.result == 'skipped' && needs.plan.outputs.needs_spec != 'true')) &&
       needs.plan.outputs.host_access != 'true'
     # What the compiled role's own jobs request. A caller must grant at
     # least this, or GitHub refuses to start the run; derived from the lock
@@ -349,11 +687,12 @@ jobs:
       FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
 
   build-host:
-    needs: [plan, triage, triaged, spec, triage-budget, spec-budget]
+    needs: [plan, triage, triaged, reproduce, reproduced, spec, specced, triage-budget, reproduce-budget, spec-budget]
     if: >-
       always() && needs.plan.outputs.proceed == 'true' &&
       (needs.triage.result == 'skipped' || needs.triaged.outputs.proceed == 'true') &&
-      (needs.spec.result == 'success' || (needs.spec.result == 'skipped' && needs.plan.outputs.needs_spec != 'true')) &&
+      (needs.reproduce.result == 'skipped' || needs.reproduced.outputs.proceed == 'true') &&
+      (needs.specced.outputs.proceed == 'true' || (needs.spec.result == 'skipped' && needs.plan.outputs.needs_spec != 'true')) &&
       needs.plan.outputs.host_access == 'true'
     # What the compiled role's own jobs request. A caller must grant at
     # least this, or GitHub refuses to start the run; derived from the lock
@@ -398,23 +737,31 @@ jobs:
     # The hardener builds its rule and opens the PR itself (its prompt asks
     # for the rule, its proof and the violations fixed); spec and build are
     # then skipped, and the run finishes with the hardener's PR.
-    needs: [plan, hardener, build, build-host, hardener-budget, build-budget, build-host-budget]
-    # Runs whatever the build did, so the item always leaves "running".
-    if: always() && needs.plan.outputs.proceed == 'true'
+    needs: [plan, triage-failed, reproduce-failed, hardener, build, build-host, hardener-budget, build-budget, build-host-budget]
+    # Runs whatever the build did, so the item always leaves "running". It no
+    # longer waits for the gates: it hands the run over and factory-gates'
+    # decide job finishes it when they report (fix 6).
+    # A triage or bug-reproduction step that failed and was queued
+    # again by its `-failed` job already told the person and counted the
+    # attempt; this job must not do both again.
+    if: >-
+      always() && needs.plan.outputs.proceed == 'true' &&
+      needs.triage-failed.outputs.recovered != 'false' &&
+      needs.reproduce-failed.outputs.recovered != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 15
     # actions: read for this run's StepReport artifacts.
     permissions:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # The runner that judges a change must not come from the change. A pull
       # request, a merge-group commit or an agent's workspace can all modify
       # .factory/bin, so it is taken from the default branch and parked outside the
       # workspace, which is the only directory the agent sandbox can write to.
       - name: Fetch the factory runner from the default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: .factory-trusted
@@ -438,10 +785,16 @@ jobs:
           echo "BSF_TRUSTED_ROOT=$RUNNER_TEMP/bsf-trusted" >> "$GITHUB_ENV"
           rm -rf .factory-trusted
           echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+          chmod +x "$RUNNER_TEMP/bsf/"*
           "$RUNNER_TEMP/bsf/bsf" --version
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
       - name: Mint a token for reading checks and dispatching
         id: token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
@@ -463,7 +816,7 @@ jobs:
       # Each role uploaded its StepReport (model, tokens, cost) as an artifact
       # of this run; the run record that after-gates writes is made from them.
       - name: Fetch the roles' StepReports
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         continue-on-error: true
         with:
           pattern: step-report-*
@@ -478,7 +831,8 @@ jobs:
           WORK_ITEM: ${{ inputs.work_item }}
           PR: ${{ needs.build.outputs.created_pr_number || needs.build-host.outputs.created_pr_number || needs.hardener.outputs.created_pr_number || inputs.pr_number }}
         run: bsf report publish --work-item "$WORK_ITEM" --pr "$PR"
-      - name: Wait for the gates and decide what happens next
+      - name: Hand the run to the gates, or decide now if they are already in
+        id: hand
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           WORK_ITEM: ${{ inputs.work_item }}
@@ -488,9 +842,10 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result != 'skipped' && needs.build.result || needs.build-host.result }}
         run: >-
           bsf run after-gates "$WORK_ITEM" --run-id "$RUN_ID" --attempt "$ATTEMPT" --pr "$PR"
-          --build-result "$BUILD_RESULT" --steps-dir "$RUNNER_TEMP/step-reports"
+          --build-result "$BUILD_RESULT" --steps-dir "$RUNNER_TEMP/step-reports" --wait-min 0
+      # Handed off, the verifier has said nothing yet: the report just shown stands.
       - name: Show the verifier's evidence on the PR
-        if: always() && (needs.build.outputs.created_pr_number != '' || needs.build-host.outputs.created_pr_number != '' || needs.hardener.outputs.created_pr_number != '' || inputs.pr_number != '0')
+        if: always() && steps.hand.outputs.next != 'awaiting_gates' && (needs.build.outputs.created_pr_number != '' || needs.build-host.outputs.created_pr_number != '' || needs.hardener.outputs.created_pr_number != '' || inputs.pr_number != '0')
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
@@ -498,8 +853,81 @@ jobs:
           PR: ${{ needs.build.outputs.created_pr_number || needs.build-host.outputs.created_pr_number || needs.hardener.outputs.created_pr_number || inputs.pr_number }}
         run: bsf report publish --work-item "$WORK_ITEM" --pr "$PR"
 
-  rollup:
-    needs: [plan, after-gates]
-    if: always()
-    uses: ./.github/workflows/factory-rollup.yml
-    secrets: inherit
+  # Whatever happened to the roles, the person who asked for this hears back.
+  #
+  # The live install's first feature request went silent: triage decided it
+  # needed one question answered, recorded that on the work item, and then its
+  # own job failed before the comment went out — so the author got an
+  # acknowledgement and then nothing, for ever. Reading the recorded outcome in
+  # a job that always runs is what makes that impossible. Idempotent, so it
+  # costs nothing on a run that went fine.
+  announce:
+    # Every role's budget hold has to be settled before this runs, like any
+    # other job that follows a role: the hold is released by the `-budget` job.
+    needs:
+      - plan
+      - triage
+      - triage-budget
+      - triaged
+      - reproduce
+      - reproduce-budget
+      - reproduce-failed
+      - reproduced
+      - hardener
+      - hardener-budget
+      - hardened
+      - spec
+      - spec-budget
+      - specced
+      - build
+      - build-budget
+      - build-host
+      - build-host-budget
+      - after-gates
+    if: always() && inputs.work_item != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Fetch the factory runner from the default branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .factory-trusted
+          sparse-checkout: |
+            .factory/bin
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Put the trusted runner on PATH
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bsf"
+          cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
+          rm -rf .factory-trusted
+          echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+      - name: Stop if the credentials this job needs are missing
+        env:
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app
+      - name: Mint a token
+        id: token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
+        with:
+          app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-issues: write
+          permission-pull-requests: write
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Say what happened, if nothing else has
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          WORK_ITEM: ${{ inputs.work_item }}
+        run: bsf run announce "$WORK_ITEM"
+
+  # No rollup job here: factory-rollup runs when this workflow completes,
+  # however it ended. Calling it from here as well rebuilt everything twice
+  # for every run, from the same hour of the App's rate limit.
