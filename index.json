@@ -1,6 +1,6 @@
 {
   "schema": "index/1",
-  "updated_at": "2026-12-07T06:04:50.619Z",
+  "updated_at": "2026-12-07T06:06:19.054Z",
   "factory": {
     "runner": "0.9.0-rc.2 source",
     "harness": "claude-code"
@@ -9,7 +9,7 @@
     "window_days": 30,
     "runs": 23,
     "merged": 1,
-    "escalated": 6,
+    "escalated": 7,
     "automation_rate": 0,
     "human_interactions_per_pr": null,
     "revert_rate": 0,
