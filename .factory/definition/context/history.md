@@ -20,9 +20,9 @@ would be worse than a blank one, because an agent would read it as evidence.
 
 | What happened | What to do instead | Where it came from |
 | --- | --- | --- |
-| | | |
+| A first attempt at a change in `internal/tally` failed the static gate: `gofmt` rose from 0 to 1 on every Go file it touched (`cmd/tally/main.go`, `cmd/tally/main_test.go`, `internal/tally/tally.go`, `internal/tally/tally_test.go`). | All four Go files are committed with CRLF line endings, and `gofmt -l .` already lists them on main. Run `gofmt -l` on each file you touch before finishing; if it is listed, run `gofmt -w` on it so the file ends as LF and the per-file count stays at 0. | Gate failure on the first attempt of work item `wi_01M81ZB8NQBT90V9KA4MV6Z8HR` |
 
-*Empty: no past failure is recorded in this repository's history. The one
+*Only the row above is recorded: no other past failure is recorded in this repository's history. The one
 belief this codebase does hold about failure — that a malformed line must be
 an error naming its line number rather than a silent zero — is not a lesson
 learned here. It is stated up front in the package comment of
