@@ -54,5 +54,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	for _, t := range tally.Totals(entries) {
 		fmt.Fprintf(stdout, "%-20s %s\n", t.Project, tally.Format(t.Minutes))
 	}
+	g := tally.GrandTotal(entries)
+	fmt.Fprintf(stdout, "%-20s %s\n", g.Project, tally.Format(g.Minutes))
 	return 0
 }
