@@ -8,14 +8,20 @@
   "started_at": "2026-12-07T05:48:30.568Z",
   "actions_run": 47758895757,
   "phase": {
-    "name": "starting_up",
-    "since": "2026-12-07T05:48:30.568Z"
+    "name": "handing_over",
+    "since": "2026-12-07T05:54:56.027Z"
   },
   "phases": [
     {
       "name": "starting_up",
       "at": "2026-12-07T05:48:30.568Z",
+      "ended_at": "2026-12-07T05:54:56.027Z"
+    },
+    {
+      "name": "handing_over",
+      "at": "2026-12-07T05:54:56.027Z",
       "ended_at": null
     }
-  ]
+  ],
+  "updated_at": "2026-12-07T05:54:56.027Z"
 }
