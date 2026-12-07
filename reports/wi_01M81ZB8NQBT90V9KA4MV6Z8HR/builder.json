@@ -1,0 +1,35 @@
+{
+  "role": "builder",
+  "attempt": 1,
+  "report": {
+    "schema": "pr-report/1",
+    "summary": [
+      "Context files now describe `ProjectTotal` and the `--project` flag.",
+      "Why: they said no flag existed and omitted `ProjectTotal`, so agents working in internal/tally lacked that evidence.",
+      "Nothing in the app changes; only agent-facing notes."
+    ],
+    "blocks": [],
+    "focus": [
+      {
+        "title": "Docs-only definition edit",
+        "detail": "feature-map.md and fundamentals.md corrected to match cmd/tally/main.go and internal/tally/tally.go.",
+        "files": [
+          ".factory/definition/context/feature-map.md",
+          ".factory/definition/context/fundamentals.md"
+        ]
+      }
+    ],
+    "technical": "technical.md",
+    "conceptual": "conceptual.md"
+  },
+  "media_commit": "dc9c8bfab846f775bbb8ba8295a796ab84face73",
+  "media_prefix": "reports/2026-12-07/wi_01M81ZB8NQBT90V9KA4MV6Z8HR/builder-1",
+  "inline": {},
+  "problems": [],
+  "degraded": [
+    "the breakdowns fall short: the technical breakdown is 222 words; a change touching 1 file(s) needs at least 520. Go through it file by file and say what each change does and why",
+    "the breakdowns fall short: the technical breakdown must end with a \"## What was not tested\" section",
+    "the breakdowns fall short: the conceptual breakdown is 312 words; it needs at least 400: what the change means, why it is shaped this way, what was decided against, and what a reader must know to follow it"
+  ],
+  "stored_at": "2026-12-07T05:36:51.556Z"
+}
