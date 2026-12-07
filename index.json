@@ -1,6 +1,6 @@
 {
   "schema": "index/1",
-  "updated_at": "2026-12-07T05:40:58.392Z",
+  "updated_at": "2026-12-07T05:43:18.610Z",
   "factory": {
     "runner": "0.9.0-rc.2 source",
     "harness": "claude-code"
@@ -43,8 +43,8 @@
     }
   },
   "recent_runs": [
-    "run_01M97FV0B667EBX2VEJNGXMY1D",
     "run_01M97FSRC9772BDB84XRJ1NH76",
+    "run_01M97FV0B667EBX2VEJNGXMY1D",
     "run_01M97FVG2PY2FWR7D35FRBTRBJ",
     "run_01M801ZFSGY2163VMJT43RHVCX",
     "run_01M801VSPGENHE12X0T4JPCC3Z",
