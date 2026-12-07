@@ -8,9 +8,9 @@
     "harness": "claude-code"
   },
   "started_at": "2026-12-07T05:32:46.310Z",
-  "ended_at": "2026-12-07T05:40:52.674Z",
-  "duration_sec": 486,
-  "outcome": "draft_pr",
+  "ended_at": "2026-12-07T05:41:20.334Z",
+  "duration_sec": 514,
+  "outcome": "failed",
   "pr": 35,
   "steps": [
     {
@@ -28,7 +28,20 @@
       "exit": "ok"
     }
   ],
-  "gates": [],
+  "gates": [
+    {
+      "gate": "static",
+      "attempt": 1,
+      "result": "fail",
+      "commit": "73de7a8dc24aba203281499375ed5289a6eb5ea4"
+    },
+    {
+      "gate": "verification",
+      "attempt": 1,
+      "result": "fail",
+      "commit": "73de7a8dc24aba203281499375ed5289a6eb5ea4"
+    }
+  ],
   "cost_usd": 0.2198,
   "escalated": false,
   "phases": [
@@ -40,6 +53,11 @@
     {
       "name": "handing_over",
       "at": "2026-12-07T05:40:20.556Z",
+      "ended_at": "2026-12-07T05:41:20.334Z"
+    },
+    {
+      "name": "done",
+      "at": "2026-12-07T05:41:20.334Z",
       "ended_at": null
     }
   ]
