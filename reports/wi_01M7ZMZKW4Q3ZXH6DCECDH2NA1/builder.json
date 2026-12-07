@@ -1,29 +1,24 @@
 {
   "role": "builder",
-  "attempt": 1,
+  "attempt": 2,
   "report": {
     "schema": "pr-report/1",
     "summary": [
       "tally now prints a final `total` line summing all projects.",
-      "Why: the issue asked for a grand total in the same format.",
-      "Not printed with `--project`."
+      "Why: users wanted a grand total after the per-project lines.",
+      "Not printed with --project."
     ],
     "blocks": [
       {
         "type": "file",
-        "file": "files/all.txt",
-        "caption": "No flag: site, docs, then total 4h15m"
-      },
-      {
-        "type": "file",
-        "file": "files/project.txt",
-        "caption": "--project site: one line, no total"
+        "file": "files/output.txt",
+        "caption": "Command output: site, docs, total 4h15m"
       }
     ],
     "focus": [
       {
         "title": "GrandTotal helper",
-        "detail": "Sums every entry; main prints it only on the all-projects path.",
+        "detail": "Sums every entry, called only on the all-projects branch.",
         "files": [
           "internal/tally/tally.go",
           "cmd/tally/main.go"
@@ -33,12 +28,11 @@
     "technical": "technical.md",
     "conceptual": "conceptual.md"
   },
-  "media_commit": "b625d76e8ae5da99ff20f10dee68fb0715ff6974",
-  "media_prefix": "reports/2026-12-07/wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1/builder-1",
+  "media_commit": "c59e68156e68da9ba759e5d39d3f8ed744507edb",
+  "media_prefix": "reports/2026-12-07/wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1/builder-2",
   "inline": {
-    "files/all.txt": "site                 3h30m\ndocs                 0h45m\ntotal                4h15m\n",
-    "files/project.txt": "site                 3h30m\n"
+    "files/output.txt": "site                 3h30m\ndocs                 0h45m\ntotal                4h15m\n"
   },
   "problems": [],
-  "stored_at": "2026-12-07T05:36:40.864Z"
+  "stored_at": "2026-12-07T05:48:37.430Z"
 }
