@@ -1,26 +1,26 @@
 {
   "schema": "index/1",
-  "updated_at": "2026-12-07T05:51:37.955Z",
+  "updated_at": "2026-12-07T05:54:20.225Z",
   "factory": {
     "runner": "0.9.0-rc.2 source",
     "harness": "claude-code"
   },
   "metrics": {
     "window_days": 30,
-    "runs": 18,
+    "runs": 20,
     "merged": 1,
     "escalated": 4,
     "automation_rate": 0,
     "human_interactions_per_pr": null,
     "revert_rate": 0,
-    "spend_usd": 6.67,
+    "spend_usd": 7,
     "cycle_time_p50_sec": 28013,
     "cycle_time_p90_sec": 28013,
     "by_pipeline": {
       "product_work": {
-        "runs": 12,
+        "runs": 13,
         "merged": 1,
-        "spend_usd": 3.48,
+        "spend_usd": 3.63,
         "revert_rate": 0
       },
       "gardening": {
@@ -30,9 +30,9 @@
         "revert_rate": 0
       },
       "definition": {
-        "runs": 3,
+        "runs": 4,
         "merged": 0,
-        "spend_usd": 0.27,
+        "spend_usd": 0.45,
         "revert_rate": 0
       }
     },
@@ -43,6 +43,8 @@
     }
   },
   "recent_runs": [
+    "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+    "run_01M97GESGF7MK7RVBXA6Z4ZYGA",
     "run_01M97GBTZ04SDCPJB601NASNFM",
     "run_01M97GB3JYY8CK4B9TFGGCM17Y",
     "run_01M97FSRC9772BDB84XRJ1NH76",
