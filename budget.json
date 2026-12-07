@@ -4,19 +4,9 @@
   "spent_usd": {
     "definition": 1.1365,
     "conflict": 0.4336,
-    "product_work": 0.1514
+    "product_work": 0.3602
   },
-  "inflight": [
-    {
-      "key": "47759828970-1-build-host",
-      "pipeline": "product_work",
-      "role": "builder",
-      "model": "claude-sonnet-5-5",
-      "agent_ceiling_usd": 5.49,
-      "detection_ceiling_usd": 0.5,
-      "started_at": "2026-12-07T05:57:22.067Z"
-    }
-  ],
+  "inflight": [],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -53,9 +43,10 @@
     "47758250665-1-build-host",
     "47758429661-1-build-host",
     "47758895757-1-build-host",
-    "47759609446-1-build-host"
+    "47759609446-1-build-host",
+    "47759828970-1-build-host"
   ],
-  "updated_at": "2026-12-07T06:02:14.457Z",
+  "updated_at": "2026-12-07T06:03:05.310Z",
   "recent": [
     {
       "role": "builder",
@@ -96,6 +87,11 @@
       "role": "builder",
       "usd": 0.2142,
       "at": "2026-12-07T06:02:14.457Z"
+    },
+    {
+      "role": "builder",
+      "usd": 0.2088,
+      "at": "2026-12-07T06:03:05.310Z"
     }
   ]
 }
