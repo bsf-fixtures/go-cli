@@ -1,0 +1,9 @@
+{
+  "role": "unrecorded",
+  "run_id": "0",
+  "attempt": 1,
+  "at": "2026-12-07T05:43:02.018Z",
+  "cost_usd": 0.4422,
+  "duration_sec": 0,
+  "note": "charged before 0.8.0 without a step record"
+}
