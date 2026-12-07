@@ -1,0 +1,359 @@
+{
+  "schema": "review/1",
+  "id": "rev_20261207",
+  "window": {
+    "from": "2026-11-22T15:52:39.351Z",
+    "to": "2026-12-07T21:15:31.354Z",
+    "runs": 4
+  },
+  "scores": [
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "spec:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The spec fixes the function, the format and both exact-stdout checks, but leaves the empty-timesheet output unstated; the verifier's probe shows the builder chose to print a 'total 0h00m' line there, a choice the spec did not make. It also leaves the --project test as 'update or replace' and 'covered by tightening if already pinned', which hands those decisions to the builder."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "spec:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "Both checks are exact stdout and exit-status assertions on the built ./tally binary with a stated timesheet, which a person can run and compare."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "verifier:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The verifier report says it ran the built binary on stdin and with --project and compared exact stdout. The captions say so, but the logs (check1-all-projects.log, check2-project-flag.log) are not in the record, and the verification gate failed on attempt 1 and the agent gate recorded no verdict, so the record does not show the checks passing on the gated commit 223019f."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "builder:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The feature is exactly as requested: the total line only on the all-projects path, the existing column and Format. The extra 'total' substring check in the --project test is covered by the exact-match assertion, so it adds nothing."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "builder:wrong_scope",
+      "score": 2,
+      "tags": [
+        "wrong_scope"
+      ],
+      "note": "cmd/tally/main.go, cmd/tally/main_test.go, internal/tally/tally.go and internal/tally/tally_test.go were each rewritten in full (CRLF to LF); about 30 lines of real change sit inside a roughly 21KB diff."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "builder:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "GrandTotal follows the ProjectTotal pattern and Format is reused, but the CRLF convention the repo's files use was dropped."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "builder:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "TestGrandTotalSumsEveryEntry and TestRunWithoutProjectFlagEndsWithGrandTotal assert exact sums and exact stdout, so both would fail if the total line or its sum were wrong."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "verifier:missing_evidence",
+      "score": 2,
+      "tags": [
+        "missing_evidence"
+      ],
+      "note": "The verifier report says 'Verdict: pass' with logs, but gates show verification failed on attempt 1 (commit 223019f) and the agent gate has no_verdict; the logs are not in the record and are not tied to that commit, so the claim is not shown."
+    },
+    {
+      "run": "run_01M97FSRC9772BDB84XRJ1NH76",
+      "criterion": "builder:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The builder report is accurate about the printed output but omits the whole-file CRLF to LF rewrite of cmd/tally/main.go, main_test.go, tally.go and tally_test.go, so a reviewer would not know from the report."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "spec:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The spec fixes the function, the format and both exact-stdout checks, but leaves the empty-timesheet output unstated; the verifier's probe shows the builder chose to print a 'total 0h00m' line there, a choice the spec did not make. It also leaves the --project test as 'update or replace' and 'covered by tightening if already pinned', which hands those decisions to the builder."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "spec:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "Both checks are exact stdout and exit-status assertions on the built ./tally binary with a stated timesheet, which a person can run and compare."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "verifier:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The verifier report says it ran the built binary on stdin and with --project and compared exact stdout. The captions say so, but the logs (check1-all-projects.log, check2-project-flag.log) are not in the record, and the verification gate failed on attempt 2 and the agent gate recorded no verdict, so the record does not show the checks passing on the gated commit e6877b9."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "builder:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The feature is exactly as requested; the total line is printed only on the all-projects path and the --project path is unchanged."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "builder:wrong_scope",
+      "score": 2,
+      "tags": [
+        "wrong_scope"
+      ],
+      "note": "cmd/tally/main.go, cmd/tally/main_test.go, internal/tally/tally.go and internal/tally/tally_test.go were each rewritten in full (CRLF to LF); about 30 lines of real change sit inside a roughly 21KB diff."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "builder:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "GrandTotal follows the ProjectTotal pattern and Format is reused, but the CRLF convention the repo's files use was dropped."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "builder:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "TestGrandTotalSumsEveryEntry and TestRunWithoutProjectFlagEndsWithGrandTotal assert exact sums and exact stdout, so both would fail if the total line or its sum were wrong."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "verifier:missing_evidence",
+      "score": 2,
+      "tags": [
+        "missing_evidence"
+      ],
+      "note": "The verifier report says 'Verdict: pass', but gates show verification failed on attempt 2 (commit e6877b9) and the agent gate has no_verdict; the logs are not in the record, so the claim is not shown."
+    },
+    {
+      "run": "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+      "criterion": "builder:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The builder report is accurate about the printed output but omits the whole-file CRLF to LF rewrite of the four changed files."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "spec:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The spec fixes the function, the format and both exact-stdout checks, but leaves the empty-timesheet output unstated; the verifier's probe shows the builder chose to print a 'total 0h00m' line there, a choice the spec did not make. It also leaves the --project test as 'update or replace' and 'covered by tightening if already pinned', which hands those decisions to the builder."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "spec:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "Both checks are exact stdout and exit-status assertions on the built ./tally binary with a stated timesheet, which a person can run and compare."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "verifier:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The verifier report says it ran the built binary on stdin and with --project and compared exact stdout. The captions say so, but the logs (check1-all-projects.log, check2-project-flag.log) are not in the record, and the verification gate failed on attempt 3 and the static gate also failed on attempt 3, so the record does not show the checks passing on the final commit 86782f3."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "builder:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The feature is exactly as requested and no other behaviour changed. The test rename and redundant substring check are small extras."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "builder:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The diff is small and stays in the existing CRLF line endings. It renames TestRunWithoutProjectFlagPrintsEveryProjectLargestFirst and adds a 'total' substring check that the exact-match assertion already covers, so one assertion is redundant."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "builder:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "GrandTotal mirrors ProjectTotal, uses Format, and is called only after the per-project loop; the file keeps its CRLF line endings."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "builder:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "TestGrandTotalSumsEveryEntry and TestRunWithoutProjectFlagEndsWithGrandTotal assert exact sums and exact stdout, so both would fail if the total line or its sum were wrong."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "verifier:missing_evidence",
+      "score": 2,
+      "tags": [
+        "missing_evidence"
+      ],
+      "note": "The verifier report says 'Verdict: pass', but gates show static and verification both failed on attempt 3 (commit 86782f3) and the agent gate has no_verdict; the record does not say what the static failure was, so the claim is not shown."
+    },
+    {
+      "run": "run_01M97H58WZV7GVCB0W4DW0FFV4",
+      "criterion": "builder:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The builder report describes the behaviour accurately but says nothing about the failed static gate on the final attempt, and the run escalated without a stated reason."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "spec:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The spec gives the exact error text, the insertion point between the day and duration checks, and the rule that only the exact field '-' is rejected. It does not reconcile the request title ('Reject an empty project name') with a rule about '-', which a reviewer will notice."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "spec:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "Four checks: exact stderr text and exit status 1 on stdin and as a file argument, a valid my-site timesheet still totalling, and go vet and go test passing. Each can be run and compared."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "verifier:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The verifier report describes running the built binary on stdin and as a file argument, including a before-fix run that printed a '-' row with exit 0. The before and after logs are not in the record, so this rests on the captions."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "builder:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The spec's research records the builder running the built binary first and seeing '-  0h45m' with exit 0, so the bug was reproduced before the fix."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "builder:untagged",
+      "score": 4,
+      "tags": [
+        "untagged"
+      ],
+      "note": "Only a '-' project is rejected, and the error names the line as the request asked. The file rewrite is covered under minimal_change."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "builder:wrong_scope",
+      "score": 2,
+      "tags": [
+        "wrong_scope"
+      ],
+      "note": "internal/tally/tally.go (94 lines) and internal/tally/tally_test.go (55 lines) were rewritten in full from CRLF to LF, for about 4 lines of real code and about 8 lines of test. The request said 'Nothing else changes'."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "builder:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The new check uses the same fmt.Errorf 'line %d' form as the neighbouring checks, but the whole-file LF rewrite drops the repo's CRLF convention."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "builder:untagged",
+      "score": 5,
+      "tags": [
+        "untagged"
+      ],
+      "note": "TestParseRejectsADashProjectNamingItsLine asserts nil entries, an error that contains 'line 2', and the quoted '-'. It would fail on the pre-fix code, which returned entries and no error."
+    },
+    {
+      "run": "run_01M97GBTZ04SDCPJB601NASNFM",
+      "criterion": "builder:untagged",
+      "score": 3,
+      "tags": [
+        "untagged"
+      ],
+      "note": "The builder report accurately describes the stderr message and exit status, but omits the whole-file CRLF to LF rewrite of both changed files. The verifier's summary line was shortened, and that is recorded as a problem."
+    }
+  ],
+  "problems": [
+    {
+      "title": "missing_evidence in internal/tally (3×)",
+      "runs": [
+        "run_01M97FSRC9772BDB84XRJ1NH76",
+        "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+        "run_01M97H58WZV7GVCB0W4DW0FFV4"
+      ],
+      "route": "hardening",
+      "work_item": null,
+      "change": "missing_evidence is something a check can catch, which is cheaper and permanent"
+    },
+    {
+      "title": "wrong_scope in internal/tally (3×)",
+      "runs": [
+        "run_01M97FSRC9772BDB84XRJ1NH76",
+        "run_01M97GG0NXQNBRFBFKA40PQCQ6",
+        "run_01M97GBTZ04SDCPJB601NASNFM"
+      ],
+      "route": "hardening",
+      "work_item": null,
+      "change": "wrong_scope is something a check can catch, which is cheaper and permanent"
+    }
+  ]
+}
