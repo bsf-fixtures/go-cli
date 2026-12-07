@@ -2,7 +2,7 @@
   "schema": "budget/2",
   "month": "2026-12",
   "spent_usd": {
-    "definition": 0.7021,
+    "definition": 0.7096,
     "conflict": 0.24
   },
   "inflight": [
@@ -64,9 +64,10 @@
     "47674653333-1-score",
     "47757038227-1-build-host",
     "47756929504-1-build-host",
-    "47757014262-1-build-host"
+    "47757014262-1-build-host",
+    "47758011823-1-build-host"
   ],
-  "updated_at": "2026-12-07T05:45:47.340Z",
+  "updated_at": "2026-12-07T05:46:01.997Z",
   "recent": [
     {
       "role": "builder",
