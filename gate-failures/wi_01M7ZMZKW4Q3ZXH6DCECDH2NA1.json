@@ -1,7 +1,7 @@
 {
-  "head_sha": "e6877b9217c986d496b701a73a2481f58cda1bfe",
-  "attempt": 2,
-  "recorded_at": "2026-12-07T05:54:35.824Z",
+  "head_sha": "86782f32830f29ed5fd59e7b2b88bf4e528f9814",
+  "attempt": 3,
+  "recorded_at": "2026-12-07T06:06:00.503Z",
   "history": [
     {
       "attempt": 1,
@@ -19,16 +19,37 @@
         }
       ],
       "findings": []
+    },
+    {
+      "attempt": 2,
+      "head_sha": "e6877b9217c986d496b701a73a2481f58cda1bfe",
+      "items": [
+        {
+          "check": "factory/gates",
+          "title": "A planned gate did not pass",
+          "summary": "static: planned, success\nverification: planned, failure — FAILED\nagent: planned, skipped — FAILED"
+        },
+        {
+          "check": "factory/gate-coverage",
+          "title": "Coverage failed",
+          "summary": "coverage floor is 0% and this repo has tests, so the floor does not hold a change to any coverage"
+        }
+      ],
+      "findings": []
     }
   ],
-  "final_attempt": true,
-  "note": "This is the last attempt before a person takes over. Patching the same approach again has not worked: read `history`, and if the same check failed before, change the approach rather than the details.",
   "items": [
     {
       "check": "factory/gates",
       "conclusion": "failure",
       "title": "A planned gate did not pass",
-      "summary": "static: planned, success\nverification: planned, failure — FAILED\nagent: planned, skipped — FAILED"
+      "summary": "static: planned, failure — FAILED\nverification: planned, failure — FAILED\nagent: planned, skipped — FAILED"
+    },
+    {
+      "check": "factory/gate-static",
+      "conclusion": "failure",
+      "title": "Static rules failed",
+      "summary": "## New violations\n\nCounts are kept per file, so fixing one violation somewhere does not pay for a new one elsewhere.\n\n- `cmd/tally/main.go` — **gofmt** rose from 0 to 1\n- `cmd/tally/main_test.go` — **gofmt** rose from 0 to 1\n- `internal/tally/tally.go` — **gofmt** rose from 0 to 1\n- `internal/tally/tally_test.go` — **gofmt** rose from 0 to 1\n\nRan: gofmt, go-vet"
     },
     {
       "check": "factory/gate-coverage",

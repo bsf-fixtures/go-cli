@@ -8,9 +8,9 @@
     "harness": "claude-code"
   },
   "started_at": "2026-12-07T05:55:51.327Z",
-  "ended_at": "2026-12-07T06:04:13.362Z",
-  "duration_sec": 502,
-  "outcome": "draft_pr",
+  "ended_at": "2026-12-07T06:06:00.719Z",
+  "duration_sec": 609,
+  "outcome": "escalated",
   "pr": 40,
   "steps": [
     {
@@ -28,9 +28,34 @@
       "exit": "ok"
     }
   ],
-  "gates": [],
+  "gates": [
+    {
+      "gate": "static",
+      "attempt": 3,
+      "result": "fail",
+      "commit": "86782f32830f29ed5fd59e7b2b88bf4e528f9814"
+    },
+    {
+      "gate": "verification",
+      "attempt": 3,
+      "result": "fail",
+      "commit": "86782f32830f29ed5fd59e7b2b88bf4e528f9814"
+    },
+    {
+      "gate": "agent",
+      "attempt": 3,
+      "result": "skipped",
+      "commit": "86782f32830f29ed5fd59e7b2b88bf4e528f9814",
+      "failures": [
+        {
+          "rule": "no_verdict",
+          "message": "could not verify: there is no verdict from the verifier for this commit. Its job ended without the agent judging it (refused to start, over budget, skipped or crashed)"
+        }
+      ]
+    }
+  ],
   "cost_usd": 0.2088,
-  "escalated": false,
+  "escalated": true,
   "phases": [
     {
       "name": "starting_up",
@@ -50,6 +75,11 @@
     {
       "name": "handing_over",
       "at": "2026-12-07T06:05:13.808Z",
+      "ended_at": "2026-12-07T06:06:00.719Z"
+    },
+    {
+      "name": "waiting_on_person",
+      "at": "2026-12-07T06:06:00.719Z",
       "ended_at": null
     }
   ]
