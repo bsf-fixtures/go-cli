@@ -88,6 +88,16 @@ func ProjectTotal(entries []Entry, project string) Total {
 	return out
 }
 
+// GrandTotal sums the minutes of every entry under the project name "total",
+// so a caller can print it with the same row format as a project's total.
+func GrandTotal(entries []Entry) Total {
+	out := Total{Project: "total"}
+	for _, e := range entries {
+		out.Minutes += e.Minutes
+	}
+	return out
+}
+
 // Format renders minutes as "1h05m".
 func Format(minutes int) string {
 	return fmt.Sprintf("%dh%02dm", minutes/60, minutes%60)
