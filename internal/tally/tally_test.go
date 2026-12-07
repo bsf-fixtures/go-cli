@@ -22,6 +22,13 @@ func TestParseNamesTheMalformedLineInsteadOfCountingZero(t *testing.T) {
 	}
 }
 
+func TestParseRejectsADashProjectNamingItsLine(t *testing.T) {
+	got, err := Parse(strings.NewReader("2026-11-20 site 1h\n2026-11-21 - 45m\n"))
+	if got != nil || err == nil || !strings.Contains(err.Error(), "line 2") || !strings.Contains(err.Error(), `"-"`) {
+		t.Fatalf("want nil entries and an error naming line 2 and \"-\", got %+v, %v", got, err)
+	}
+}
+
 func TestTotalsAreLargestFirstWithTiesByName(t *testing.T) {
 	got := Totals([]Entry{{Project: "b", Minutes: 30}, {Project: "a", Minutes: 30}, {Project: "c", Minutes: 90}, {Project: "a", Minutes: 15}})
 	want := []Total{{"c", 90}, {"a", 45}, {"b", 30}}
