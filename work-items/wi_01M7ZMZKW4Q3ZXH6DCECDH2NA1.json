@@ -19,7 +19,7 @@
     "run_01M7ZN0R6CE1BXZZERH15NDNEG",
     "run_01M97FSRC9772BDB84XRJ1NH76"
   ],
-  "pr": 22,
+  "pr": 34,
   "parent": null,
   "related": [],
   "spec": {
@@ -82,5 +82,8 @@
       }
     ]
   },
-  "last_error": null
+  "last_error": null,
+  "previous_prs": [
+    22
+  ]
 }
