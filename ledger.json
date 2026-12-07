@@ -23,13 +23,12 @@
     {
       "work_item": "wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1",
       "pipeline": "product_work",
-      "status": "in_review",
+      "status": "running",
       "priority": "normal",
       "created_at": "2026-11-21T18:13:02.980Z",
       "fingerprint": "sha256:0ac9aa8fdfa73d270bca85d29428ee31381a098490377eeb9037115880d5a1ca",
       "pr": 34,
-      "source_ref": "#21",
-      "last_error": null
+      "source_ref": "#21"
     },
     {
       "work_item": "wi_01M7ZZPE21F5TT1WA6M68Z0Z55",
@@ -66,7 +65,6 @@
       "priority": "normal",
       "created_at": "2026-11-22T15:52:39.351Z",
       "fingerprint": "sha256:59c950aa04dcdaa004aee4b0baf5bde5a9979a1efc120ec2559d33110cadda92",
-      "last_error": null,
       "pr": 35
     },
     {
@@ -75,8 +73,7 @@
       "status": "running",
       "priority": "normal",
       "created_at": "2026-11-22T15:52:39.351Z",
-      "fingerprint": "sha256:bdee48421b02dbf1e3968fd6910f55fd37632873dbd8f54217ca726e3c9a838e",
-      "last_error": null
+      "fingerprint": "sha256:bdee48421b02dbf1e3968fd6910f55fd37632873dbd8f54217ca726e3c9a838e"
     },
     {
       "work_item": "wi_01M8ESKMQGYQS4EPRRX7SVKW4C",
