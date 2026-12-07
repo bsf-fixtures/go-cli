@@ -53,3 +53,10 @@ func TestFormatPadsMinutes(t *testing.T) {
 		t.Fatalf("got %s", Format(65))
 	}
 }
+
+func TestGrandTotalSumsEveryEntry(t *testing.T) {
+	got := GrandTotal([]Entry{{Project: "site", Minutes: 90}, {Project: "docs", Minutes: 45}, {Project: "site", Minutes: 120}})
+	if got.Project != "total" || got.Minutes != 255 {
+		t.Fatalf("got %+v", got)
+	}
+}
