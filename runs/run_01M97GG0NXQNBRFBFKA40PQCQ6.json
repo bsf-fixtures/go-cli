@@ -8,9 +8,9 @@
     "harness": "claude-code"
   },
   "started_at": "2026-12-07T05:44:14.781Z",
-  "ended_at": "2026-12-07T05:52:55.565Z",
-  "duration_sec": 521,
-  "outcome": "draft_pr",
+  "ended_at": "2026-12-07T05:54:36.512Z",
+  "duration_sec": 622,
+  "outcome": "failed",
   "pr": 38,
   "steps": [
     {
@@ -28,7 +28,32 @@
       "exit": "ok"
     }
   ],
-  "gates": [],
+  "gates": [
+    {
+      "gate": "static",
+      "attempt": 2,
+      "result": "pass",
+      "commit": "e6877b9217c986d496b701a73a2481f58cda1bfe"
+    },
+    {
+      "gate": "verification",
+      "attempt": 2,
+      "result": "fail",
+      "commit": "e6877b9217c986d496b701a73a2481f58cda1bfe"
+    },
+    {
+      "gate": "agent",
+      "attempt": 2,
+      "result": "skipped",
+      "commit": "e6877b9217c986d496b701a73a2481f58cda1bfe",
+      "failures": [
+        {
+          "rule": "no_verdict",
+          "message": "could not verify: there is no verdict from the verifier for this commit. Its job ended without the agent judging it (refused to start, over budget, skipped or crashed)"
+        }
+      ]
+    }
+  ],
   "cost_usd": 0.1514,
   "escalated": false,
   "phases": [
@@ -50,6 +75,11 @@
     {
       "name": "handing_over",
       "at": "2026-12-07T05:53:49.266Z",
+      "ended_at": "2026-12-07T05:54:36.512Z"
+    },
+    {
+      "name": "done",
+      "at": "2026-12-07T05:54:36.512Z",
       "ended_at": null
     }
   ]

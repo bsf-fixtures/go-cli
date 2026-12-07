@@ -1,7 +1,28 @@
 {
-  "head_sha": "223019fcc85409953e93c7f29bb481fbedb14297",
-  "attempt": 1,
-  "recorded_at": "2026-12-07T05:42:49.976Z",
+  "head_sha": "e6877b9217c986d496b701a73a2481f58cda1bfe",
+  "attempt": 2,
+  "recorded_at": "2026-12-07T05:54:35.824Z",
+  "history": [
+    {
+      "attempt": 1,
+      "head_sha": "223019fcc85409953e93c7f29bb481fbedb14297",
+      "items": [
+        {
+          "check": "factory/gates",
+          "title": "A planned gate did not pass",
+          "summary": "static: planned, success\nverification: planned, failure — FAILED\nagent: planned, skipped — FAILED"
+        },
+        {
+          "check": "factory/gate-coverage",
+          "title": "Coverage failed",
+          "summary": "coverage floor is 0% and this repo has tests, so the floor does not hold a change to any coverage"
+        }
+      ],
+      "findings": []
+    }
+  ],
+  "final_attempt": true,
+  "note": "This is the last attempt before a person takes over. Patching the same approach again has not worked: read `history`, and if the same check failed before, change the approach rather than the details.",
   "items": [
     {
       "check": "factory/gates",
