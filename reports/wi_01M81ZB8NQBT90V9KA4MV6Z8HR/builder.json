@@ -1,54 +1,29 @@
 {
   "role": "builder",
-  "attempt": 2,
+  "attempt": 3,
   "report": {
     "schema": "pr-report/1",
     "summary": [
-      "Records in the history file why gofmt fails on every Go file in this repo.",
-      "Why: an earlier run failed the static gate because the Go files use CRLF line endings and the agent was never told.",
-      "What someone would notice: one new row in the Lessons table of the history context file; no code changes."
+      "Adds one note to the agent context saying the repo's Go files use CRLF line endings and fail gofmt.",
+      "Why: earlier runs failed the static gate on gofmt because nothing told the agent to run gofmt -w on files it touched.",
+      "What someone would notice: no behaviour change; later agents run gofmt before finishing."
     ],
-    "blocks": [
-      {
-        "type": "file",
-        "file": "files/gofmt-state.txt",
-        "caption": "gofmt -l on main lists the four files; git shows them as CRLF"
-      }
-    ],
+    "blocks": [],
     "focus": [
       {
-        "title": "One row added to the history file",
-        "detail": "Tells agents to run gofmt -w on any Go file they touch. Existing CRLF line endings of the file are preserved.",
+        "title": "Context-only change",
+        "detail": "One bullet in fundamentals.md. No code, guardrail, baseline or policy is touched. The Go files stay CRLF.",
         "files": [
-          ".factory/definition/context/history.md"
+          ".factory/definition/context/fundamentals.md"
         ]
       }
     ],
     "technical": "technical.md",
     "conceptual": "conceptual.md"
   },
-  "media_commit": "cde27ec7bb96cd5e746e71304490c90242b902c1",
-  "media_prefix": "reports/2026-12-07/wi_01M81ZB8NQBT90V9KA4MV6Z8HR/builder-2",
-  "inline": {
-    "files/gofmt-state.txt": "/home/runner/work/go-cli/go-cli/cmd/tally/main.go\n/home/runner/work/go-cli/go-cli/cmd/tally/main_test.go\n/home/runner/work/go-cli/go-cli/internal/tally/tally.go\n/home/runner/work/go-cli/go-cli/internal/tally/tally_test.go\ni/crlf  w/crlf  attr/                 \tcmd/tally/main.go\ni/crlf  w/crlf  attr/                 \tcmd/tally/main_test.go\ni/crlf  w/crlf  attr/                 \tinternal/tally/tally.go\ni/crlf  w/crlf  attr/                 \tinternal/tally/tally_test.go\n"
-  },
-  "manifest": {
-    "schema": "evidence-manifest/1",
-    "artifacts": [
-      {
-        "id": "files/gofmt-state.txt",
-        "kind": "capture",
-        "file": "files/gofmt-state.txt",
-        "commit": "",
-        "check": null,
-        "observed": "holds",
-        "route": null,
-        "viewport": null,
-        "line": "gofmt -l lists all four Go files on main, and git reports them as CRLF.",
-        "role": "builder"
-      }
-    ]
-  },
+  "media_commit": "e75e74d3c1905511e233497125c83db668753417",
+  "media_prefix": "reports/2026-12-07/wi_01M81ZB8NQBT90V9KA4MV6Z8HR/builder-3",
+  "inline": {},
   "problems": [],
-  "stored_at": "2026-12-07T05:48:27.942Z"
+  "stored_at": "2026-12-07T05:59:12.775Z"
 }
