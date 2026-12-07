@@ -4,19 +4,10 @@
   "spent_usd": {
     "definition": 1.1365,
     "conflict": 0.4336,
-    "product_work": 0.3602
+    "product_work": 0.3602,
+    "review": 0.0357
   },
-  "inflight": [
-    {
-      "key": "47919680644-1-score",
-      "pipeline": "review",
-      "role": "scorer",
-      "model": "claude-haiku-5-5",
-      "agent_ceiling_usd": 0.5,
-      "detection_ceiling_usd": 0.5,
-      "started_at": "2026-12-07T21:11:31.978Z"
-    }
-  ],
+  "inflight": [],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -54,9 +45,10 @@
     "47758429661-1-build-host",
     "47758895757-1-build-host",
     "47759609446-1-build-host",
-    "47759828970-1-build-host"
+    "47759828970-1-build-host",
+    "47919680644-1-score"
   ],
-  "updated_at": "2026-12-07T21:11:31.978Z",
+  "updated_at": "2026-12-07T21:18:19.710Z",
   "recent": [
     {
       "role": "builder",
@@ -102,6 +94,11 @@
       "role": "builder",
       "usd": 0.2088,
       "at": "2026-12-07T06:03:05.310Z"
+    },
+    {
+      "role": "scorer",
+      "usd": 0.0357,
+      "at": "2026-12-07T21:18:19.710Z"
     }
   ]
 }
