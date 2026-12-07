@@ -4,48 +4,41 @@
   "report": {
     "schema": "pr-report/1",
     "summary": [
-      "Without --project, tally now ends with a total line summing every project.",
-      "Why: a timesheet needs one billable/reportable grand total after the per-project rows.",
-      "What you notice: site and docs lines, then total 4h15m; --project site still prints only that project."
+      "tally now prints a final `total` line summing all projects.",
+      "Why: the issue asked for a grand total in the same format.",
+      "Not printed with `--project`."
     ],
     "blocks": [
       {
         "type": "file",
-        "file": "files/acceptance.txt",
-        "caption": "Acceptance run: all-projects ends with total 4h15m; --project site has no total line"
+        "file": "files/all.txt",
+        "caption": "No flag: site, docs, then total 4h15m"
       },
       {
-        "type": "diagram",
-        "title": "Where the grand total is printed",
-        "mermaid": "flowchart TD\n  parse[Parse timesheet] --> flag{--project set?}\n  flag -->|yes| one[ProjectTotal + print one line]\n  flag -->|no| many[Totals + print each project]\n  many --> grand[GrandTotal + print total line]\n  one --> done[exit 0]\n  grand --> done"
+        "type": "file",
+        "file": "files/project.txt",
+        "caption": "--project site: one line, no total"
       }
     ],
     "focus": [
       {
-        "title": "GrandTotal lives in internal/tally",
-        "detail": "Summing stays out of main; GrandTotal returns Total{Project: \"total\", ...} so the same Fprintf as ProjectTotal works.",
+        "title": "GrandTotal helper",
+        "detail": "Sums every entry; main prints it only on the all-projects path.",
         "files": [
           "internal/tally/tally.go",
           "cmd/tally/main.go"
-        ]
-      },
-      {
-        "title": "--project omits the grand total",
-        "detail": "Only the all-projects branch appends the total line; the single-project path returns after one row.",
-        "files": [
-          "cmd/tally/main.go",
-          "cmd/tally/main_test.go"
         ]
       }
     ],
     "technical": "technical.md",
     "conceptual": "conceptual.md"
   },
-  "media_commit": "3a6b6086af5b5e99afba68146a9b5f2162c7a71b",
-  "media_prefix": "reports/wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1/builder-1",
+  "media_commit": "b625d76e8ae5da99ff20f10dee68fb0715ff6974",
+  "media_prefix": "reports/2026-12-07/wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1/builder-1",
   "inline": {
-    "files/acceptance.txt": "=== without --project ===\nsite                 3h30m\ndocs                 0h45m\ntotal                4h15m\nexit=0\n\n=== with --project site ===\nsite                 3h30m\nexit=0\n"
+    "files/all.txt": "site                 3h30m\ndocs                 0h45m\ntotal                4h15m\n",
+    "files/project.txt": "site                 3h30m\n"
   },
   "problems": [],
-  "stored_at": "2026-11-21T18:28:52.699Z"
+  "stored_at": "2026-12-07T05:36:40.864Z"
 }
