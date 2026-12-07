@@ -1,38 +1,60 @@
 {
   "role": "builder",
-  "attempt": 2,
+  "attempt": 3,
   "report": {
     "schema": "pr-report/1",
     "summary": [
-      "tally now prints a final `total` line summing all projects.",
-      "Why: users wanted a grand total after the per-project lines.",
-      "Not printed with --project."
+      "tally now prints a final `total` line with the sum of all projects.",
+      "Why: users wanted one overall figure after the per-project lines.",
+      "Seen when running without --project; --project output is unchanged."
     ],
     "blocks": [
       {
         "type": "file",
         "file": "files/output.txt",
-        "caption": "Command output: site, docs, total 4h15m"
+        "caption": "Binary run on the sample timesheet: site, docs, then total 4h15m"
       }
     ],
     "focus": [
       {
-        "title": "GrandTotal helper",
-        "detail": "Sums every entry, called only on the all-projects branch.",
+        "title": "Total only on the all-projects path",
+        "detail": "GrandTotal is called after the per-project loop; the --project branch returns earlier.",
         "files": [
-          "internal/tally/tally.go",
-          "cmd/tally/main.go"
+          "cmd/tally/main.go",
+          "internal/tally/tally.go"
         ]
       }
     ],
     "technical": "technical.md",
     "conceptual": "conceptual.md"
   },
-  "media_commit": "c59e68156e68da9ba759e5d39d3f8ed744507edb",
-  "media_prefix": "reports/2026-12-07/wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1/builder-2",
+  "media_commit": "d4351c369c6ec1a34b6a676920c5a8f719a3e5ab",
+  "media_prefix": "reports/2026-12-07/wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1/builder-3",
   "inline": {
     "files/output.txt": "site                 3h30m\ndocs                 0h45m\ntotal                4h15m\n"
   },
+  "manifest": {
+    "schema": "evidence-manifest/1",
+    "artifacts": [
+      {
+        "id": "files/output.txt",
+        "kind": "capture",
+        "file": "files/output.txt",
+        "commit": "",
+        "check": "no-flag run ends with total",
+        "observed": "holds",
+        "route": null,
+        "viewport": null,
+        "line": "Output is site 3h30m, docs 0h45m, total 4h15m.",
+        "role": "builder"
+      }
+    ]
+  },
   "problems": [],
-  "stored_at": "2026-12-07T05:48:37.430Z"
+  "degraded": [
+    "the breakdowns fall short: the technical breakdown is 371 words; a change touching 1 file(s) needs at least 520. Go through it file by file and say what each change does and why",
+    "the breakdowns fall short: the conceptual breakdown is 292 words; it needs at least 400: what the change means, why it is shaped this way, what was decided against, and what a reader must know to follow it",
+    "the breakdowns fall short: \"The problem\" in the conceptual breakdown names code; say it in plain words and save the names for \"How it works, step by step\""
+  ],
+  "stored_at": "2026-12-07T06:00:10.152Z"
 }

@@ -1,0 +1,18 @@
+{
+  "schema": "evidence-manifest/1",
+  "media_prefix": "reports/2026-12-07/wi_01M7ZMZKW4Q3ZXH6DCECDH2NA1/builder-3",
+  "artifacts": [
+    {
+      "id": "files/output.txt",
+      "kind": "capture",
+      "file": "files/output.txt",
+      "commit": "",
+      "check": "no-flag run ends with total",
+      "observed": "holds",
+      "route": null,
+      "viewport": null,
+      "line": "Output is site 3h30m, docs 0h45m, total 4h15m.",
+      "role": "builder"
+    }
+  ]
+}
