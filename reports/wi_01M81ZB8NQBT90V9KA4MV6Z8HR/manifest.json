@@ -1,0 +1,18 @@
+{
+  "schema": "evidence-manifest/1",
+  "media_prefix": "reports/2026-12-07/wi_01M81ZB8NQBT90V9KA4MV6Z8HR/builder-2",
+  "artifacts": [
+    {
+      "id": "files/gofmt-state.txt",
+      "kind": "capture",
+      "file": "files/gofmt-state.txt",
+      "commit": "",
+      "check": null,
+      "observed": "holds",
+      "route": null,
+      "viewport": null,
+      "line": "gofmt -l lists all four Go files on main, and git reports them as CRLF.",
+      "role": "builder"
+    }
+  ]
+}

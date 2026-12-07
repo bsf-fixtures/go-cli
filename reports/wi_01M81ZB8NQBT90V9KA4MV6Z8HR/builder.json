@@ -1,35 +1,54 @@
 {
   "role": "builder",
-  "attempt": 1,
+  "attempt": 2,
   "report": {
     "schema": "pr-report/1",
     "summary": [
-      "Context files now describe `ProjectTotal` and the `--project` flag.",
-      "Why: they said no flag existed and omitted `ProjectTotal`, so agents working in internal/tally lacked that evidence.",
-      "Nothing in the app changes; only agent-facing notes."
+      "Records in the history file why gofmt fails on every Go file in this repo.",
+      "Why: an earlier run failed the static gate because the Go files use CRLF line endings and the agent was never told.",
+      "What someone would notice: one new row in the Lessons table of the history context file; no code changes."
     ],
-    "blocks": [],
+    "blocks": [
+      {
+        "type": "file",
+        "file": "files/gofmt-state.txt",
+        "caption": "gofmt -l on main lists the four files; git shows them as CRLF"
+      }
+    ],
     "focus": [
       {
-        "title": "Docs-only definition edit",
-        "detail": "feature-map.md and fundamentals.md corrected to match cmd/tally/main.go and internal/tally/tally.go.",
+        "title": "One row added to the history file",
+        "detail": "Tells agents to run gofmt -w on any Go file they touch. Existing CRLF line endings of the file are preserved.",
         "files": [
-          ".factory/definition/context/feature-map.md",
-          ".factory/definition/context/fundamentals.md"
+          ".factory/definition/context/history.md"
         ]
       }
     ],
     "technical": "technical.md",
     "conceptual": "conceptual.md"
   },
-  "media_commit": "dc9c8bfab846f775bbb8ba8295a796ab84face73",
-  "media_prefix": "reports/2026-12-07/wi_01M81ZB8NQBT90V9KA4MV6Z8HR/builder-1",
-  "inline": {},
+  "media_commit": "cde27ec7bb96cd5e746e71304490c90242b902c1",
+  "media_prefix": "reports/2026-12-07/wi_01M81ZB8NQBT90V9KA4MV6Z8HR/builder-2",
+  "inline": {
+    "files/gofmt-state.txt": "/home/runner/work/go-cli/go-cli/cmd/tally/main.go\n/home/runner/work/go-cli/go-cli/cmd/tally/main_test.go\n/home/runner/work/go-cli/go-cli/internal/tally/tally.go\n/home/runner/work/go-cli/go-cli/internal/tally/tally_test.go\ni/crlf  w/crlf  attr/                 \tcmd/tally/main.go\ni/crlf  w/crlf  attr/                 \tcmd/tally/main_test.go\ni/crlf  w/crlf  attr/                 \tinternal/tally/tally.go\ni/crlf  w/crlf  attr/                 \tinternal/tally/tally_test.go\n"
+  },
+  "manifest": {
+    "schema": "evidence-manifest/1",
+    "artifacts": [
+      {
+        "id": "files/gofmt-state.txt",
+        "kind": "capture",
+        "file": "files/gofmt-state.txt",
+        "commit": "",
+        "check": null,
+        "observed": "holds",
+        "route": null,
+        "viewport": null,
+        "line": "gofmt -l lists all four Go files on main, and git reports them as CRLF.",
+        "role": "builder"
+      }
+    ]
+  },
   "problems": [],
-  "degraded": [
-    "the breakdowns fall short: the technical breakdown is 222 words; a change touching 1 file(s) needs at least 520. Go through it file by file and say what each change does and why",
-    "the breakdowns fall short: the technical breakdown must end with a \"## What was not tested\" section",
-    "the breakdowns fall short: the conceptual breakdown is 312 words; it needs at least 400: what the change means, why it is shaped this way, what was decided against, and what a reader must know to follow it"
-  ],
-  "stored_at": "2026-12-07T05:36:51.556Z"
+  "stored_at": "2026-12-07T05:48:27.942Z"
 }
