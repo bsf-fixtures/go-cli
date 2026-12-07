@@ -2,20 +2,10 @@
   "schema": "budget/2",
   "month": "2026-12",
   "spent_usd": {
-    "definition": 0.4823,
+    "definition": 0.7021,
     "conflict": 0.24
   },
-  "inflight": [
-    {
-      "key": "47757014262-1-build-host",
-      "pipeline": "definition",
-      "role": "builder",
-      "model": "claude-sonnet-5-5",
-      "agent_ceiling_usd": 0.7,
-      "detection_ceiling_usd": 0.5,
-      "started_at": "2026-12-07T05:34:14.475Z"
-    }
-  ],
+  "inflight": [],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -45,9 +35,10 @@
     "47543393514-1-score",
     "47674653333-1-score",
     "47757038227-1-build-host",
-    "47756929504-1-build-host"
+    "47756929504-1-build-host",
+    "47757014262-1-build-host"
   ],
-  "updated_at": "2026-12-07T05:39:41.253Z",
+  "updated_at": "2026-12-07T05:39:59.197Z",
   "recent": [
     {
       "role": "builder",
@@ -58,6 +49,11 @@
       "role": "builder",
       "usd": 0.24,
       "at": "2026-12-07T05:39:41.253Z"
+    },
+    {
+      "role": "builder",
+      "usd": 0.2198,
+      "at": "2026-12-07T05:39:59.197Z"
     }
   ]
 }
