@@ -1,0 +1,22 @@
+{
+  "schema": "audit/1",
+  "commit": "8d05cc74fa146255468d801ee4ad459f22695ef1",
+  "verdict": "needs_attention",
+  "headline": "#33 was merged, and its checks never ran.",
+  "action": "Revert #33, or fix it forward.",
+  "prs": [
+    33
+  ],
+  "findings": [
+    {
+      "kind": "gate_not_run",
+      "detail": "factory/gates never reported on 8d05cc74"
+    },
+    {
+      "kind": "policy_not_required",
+      "detail": "factory/policy did not report on 8d05cc74, and the default branch does not require it (audit-only mode); factory/gates is what guards merges here."
+    }
+  ],
+  "at": "2026-12-07T05:51:05.912Z",
+  "run_url": "https://github.com/bsf-fixtures/go-cli/actions/runs/47756880723"
+}
