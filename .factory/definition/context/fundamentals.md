@@ -77,6 +77,7 @@ Things a reviewer would ask for that no rule states.
 - **`cmd/tally` has no tests, and that is a known gap, not a licence.** If
   you change `cmd/tally/main.go`, add the test file — the coverage gate asks
   for 80% on changed lines and package `main` currently reports 0.0%.
+- **Go files here are checked in with CRLF line endings, and `gofmt` rejects that.** `gofmt -l .` lists `cmd/tally/main.go`, `cmd/tally/main_test.go`, `internal/tally/tally.go` and `internal/tally/tally_test.go` on main, and the static gate counts that as a new `gofmt` violation (0 to 1) for every one of them a change touches, because the baseline is empty. Before finishing, run `gofmt -w` on each Go file you changed or added and confirm `gofmt -l` lists none of them. Expect that to show the whole file as changed in the diff.
 - **Prefer extending `Parse`'s vocabulary over adding a flag.** There is no
   `flag` usage anywhere in this repo; a command-line option is a new surface
   with no precedent here and should be a deliberate decision, not a default
