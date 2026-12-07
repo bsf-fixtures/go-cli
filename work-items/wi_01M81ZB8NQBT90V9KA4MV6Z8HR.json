@@ -14,7 +14,7 @@
   "body": "missing_evidence is something the agent did not know, which a context or model change addresses\n\nRuns:\n- run_01M7Z7DY01B8J23J5Z86FYCZ4M",
   "priority": "normal",
   "fingerprint": "sha256:59c950aa04dcdaa004aee4b0baf5bde5a9979a1efc120ec2559d33110cadda92",
-  "status": "running",
+  "status": "escalated",
   "runs": [
     "run_01M7Z7DY01B8J23J5Z86FYCZ4M",
     "run_01M97FV0B667EBX2VEJNGXMY1D",
@@ -25,7 +25,7 @@
   "parent": null,
   "related": [],
   "spec": null,
-  "last_error": null,
+  "last_error": "the static gate failed on attempt 3 of 3: a human takes it from here",
   "reverifies": 0,
   "gate_reruns": 0,
   "previous_prs": [

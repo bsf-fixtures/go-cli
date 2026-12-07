@@ -1,7 +1,7 @@
 {
-  "head_sha": "2d6f605548a3a07aa4efe20f8a0ea837d68c4191",
-  "attempt": 2,
-  "recorded_at": "2026-12-07T05:52:42.432Z",
+  "head_sha": "d88d37b6083163d12646e923f96b8af857a30b6c",
+  "attempt": 3,
+  "recorded_at": "2026-12-07T06:03:37.113Z",
   "history": [
     {
       "attempt": 1,
@@ -29,11 +29,37 @@
         }
       ],
       "findings": []
+    },
+    {
+      "attempt": 2,
+      "head_sha": "2d6f605548a3a07aa4efe20f8a0ea837d68c4191",
+      "items": [
+        {
+          "check": "factory/gates",
+          "title": "A planned gate did not pass",
+          "summary": "static: planned, failure — FAILED\nverification: planned, failure — FAILED\nagent: not planned, skipped"
+        },
+        {
+          "check": "factory/gate-coverage",
+          "title": "Coverage failed",
+          "summary": "coverage floor is 0% and this repo has tests, so the floor does not hold a change to any coverage"
+        },
+        {
+          "check": "factory/gate-static",
+          "title": "Static rules failed",
+          "summary": "## New violations\n\nCounts are kept per file, so fixing one violation somewhere does not pay for a new one elsewhere.\n\n- `cmd/tally/main.go` — **gofmt** rose from 0 to 1\n- `cmd/tally/main_test.go` — **gofmt** rose from 0 to 1\n- `internal/tally/tally.go` — **gofmt** rose from 0 to 1\n- `internal/tally/tally_test.go` — **gofmt** rose from 0 to 1\n\nRan: gofmt, go-vet"
+        }
+      ],
+      "findings": []
     }
   ],
-  "final_attempt": true,
-  "note": "This is the last attempt before a person takes over. Patching the same approach again has not worked: read `history`, and if the same check failed before, change the approach rather than the details.",
   "items": [
+    {
+      "check": "factory/pr-report",
+      "conclusion": "failure",
+      "title": "The PR does not show its proof",
+      "summary": "What is missing:\n\n- there is no proof: no screenshot, recording, log or diagram"
+    },
     {
       "check": "factory/gates",
       "conclusion": "failure",
