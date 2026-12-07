@@ -1,0 +1,8 @@
+/home/runner/work/go-cli/go-cli/cmd/tally/main.go
+/home/runner/work/go-cli/go-cli/cmd/tally/main_test.go
+/home/runner/work/go-cli/go-cli/internal/tally/tally.go
+/home/runner/work/go-cli/go-cli/internal/tally/tally_test.go
+i/crlf  w/crlf  attr/                 	cmd/tally/main.go
+i/crlf  w/crlf  attr/                 	cmd/tally/main_test.go
+i/crlf  w/crlf  attr/                 	internal/tally/tally.go
+i/crlf  w/crlf  attr/                 	internal/tally/tally_test.go
