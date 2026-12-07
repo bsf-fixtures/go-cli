@@ -6,7 +6,17 @@
     "conflict": 0.4336,
     "product_work": 0.1514
   },
-  "inflight": [],
+  "inflight": [
+    {
+      "key": "47759609446-1-build-host",
+      "pipeline": "definition",
+      "role": "builder",
+      "model": "claude-sonnet-5-5",
+      "agent_ceiling_usd": 0.5,
+      "detection_ceiling_usd": 0.5,
+      "started_at": "2026-12-07T05:56:42.916Z"
+    }
+  ],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -44,7 +54,7 @@
     "47758429661-1-build-host",
     "47758895757-1-build-host"
   ],
-  "updated_at": "2026-12-07T05:54:18.640Z",
+  "updated_at": "2026-12-07T05:56:42.916Z",
   "recent": [
     {
       "role": "builder",
