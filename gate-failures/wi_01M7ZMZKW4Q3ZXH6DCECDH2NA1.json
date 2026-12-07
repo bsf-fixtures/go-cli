@@ -1,0 +1,19 @@
+{
+  "head_sha": "223019fcc85409953e93c7f29bb481fbedb14297",
+  "attempt": 1,
+  "recorded_at": "2026-12-07T05:42:49.976Z",
+  "items": [
+    {
+      "check": "factory/gates",
+      "conclusion": "failure",
+      "title": "A planned gate did not pass",
+      "summary": "static: planned, success\nverification: planned, failure — FAILED\nagent: planned, skipped — FAILED"
+    },
+    {
+      "check": "factory/gate-coverage",
+      "conclusion": "failure",
+      "title": "Coverage failed",
+      "summary": "coverage floor is 0% and this repo has tests, so the floor does not hold a change to any coverage"
+    }
+  ]
+}
