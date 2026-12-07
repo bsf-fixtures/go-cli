@@ -1,16 +1,15 @@
-# Phase 2 of setup: design the sandbox, prove it, freeze it.
+# Setup starts here and hands each step its own workflow.
 #
-# Each round, the setup agent reads the repo and writes a complete candidate —
-# context files and a sandbox manifest — and the runner, which has Docker,
-# brings up exactly what the candidate declares and measures the tier it
-# actually reaches. A round runs only while the measured tier falls short of
-# what the agent claimed, three at most. The best measured round is frozen
-# into one pull request: the factory exists once someone merges it.
-#
-# Also the only way the sandbox changes afterwards: a role that could not
-# exercise what a change needed files a report, and this runs again with it.
+# The journey list and the standard rules run beside each other. The recipe
+# starts when both are saved. A failed step is started again on its own,
+# with the full reason. The same failure twice, or three failures in a row,
+# stops. This file does not write the recipe.
 name: factory-setup
 
+# Local-first setup runs from the user's coding agent and dispatches
+# `factory-setup-boot.yml` directly. `factory-setup.yml` stays manual-only
+# (`workflow_dispatch`) so merging a bootstrap PR never starts a competing
+# cloud setup run or burns Anthropic credits automatically.
 on:
   workflow_dispatch:
     inputs:
@@ -28,21 +27,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  plan:
+  ready:
     runs-on: ubuntu-latest
     outputs:
-      model_builder: ${{ steps.models.outputs.model_builder }}
+      ready: ${{ steps.go.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
       - name: Fetch the factory runner from the default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: .factory-trusted
           sparse-checkout: |
             .factory/bin
             .factory/definition
-            .factory/sandbox
+            .factory/sandbox/manifest.json
+            .github/workflows
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Put the trusted runner on PATH
@@ -50,148 +49,29 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/bsf"
           cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
-          mkdir -p "$RUNNER_TEMP/bsf-trusted/.factory"
-          for d in definition sandbox; do
-            if [ -d ".factory-trusted/.factory/$d" ]; then cp -R ".factory-trusted/.factory/$d" "$RUNNER_TEMP/bsf-trusted/.factory/"; fi
-          done
-          echo "BSF_TRUSTED_ROOT=$RUNNER_TEMP/bsf-trusted" >> "$GITHUB_ENV"
-          rm -rf .factory-trusted
           echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+          chmod +x "$RUNNER_TEMP/bsf/"*
           "$RUNNER_TEMP/bsf/bsf" --version
-      # Setup uses the builder's model: it reads code and writes working
-      # configuration, which is the builder's kind of work.
-      - name: Read each role's model from factory.yaml
-        id: models
-        run: bsf models
+      - name: Can setup start?
+        id: go
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_MODEL: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf setup ready --trusted .factory-trusted
 
-  design-1:
-    needs: plan
-    # What the compiled agent's own jobs request; checked against the lock.
-    permissions:
-      actions: read
-      checks: read
-      contents: read
-      id-token: write
-      issues: write
-      pull-requests: write
-    uses: ./.github/workflows/factory-setup-agent.lock.yml
-    with:
-      budget_key: ${{ github.run_id }}-${{ github.run_attempt }}-design-1
-      model: ${{ needs.plan.outputs.model_builder }}
-      round: 1
-      amend: ${{ inputs.amend }}
-    secrets: inherit
-
-  # Charge design-1's budget hold with what gh-aw measured, before the next
-  # agent step can start.
-  design-1-budget:
-    needs: design-1
-    if: always() && needs.design-1.result != 'skipped'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/factory-budget-settle.yml
-    with:
-      key: ${{ github.run_id }}-${{ github.run_attempt }}-design-1
-    secrets:
-      FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
-
-  trial-1:
-    needs: [design-1, design-1-budget]
-    uses: ./.github/workflows/factory-setup-trial.yml
-    with:
-      round: 1
-    secrets: inherit
-
-  design-2:
-    needs: [plan, trial-1]
-    if: needs.trial-1.outputs.met != 'true'
-    # What the compiled agent's own jobs request; checked against the lock.
-    permissions:
-      actions: read
-      checks: read
-      contents: read
-      id-token: write
-      issues: write
-      pull-requests: write
-    uses: ./.github/workflows/factory-setup-agent.lock.yml
-    with:
-      budget_key: ${{ github.run_id }}-${{ github.run_attempt }}-design-2
-      model: ${{ needs.plan.outputs.model_builder }}
-      round: 2
-      amend: ${{ inputs.amend }}
-    secrets: inherit
-
-  # Charge design-2's budget hold with what gh-aw measured, before the next
-  # agent step can start.
-  design-2-budget:
-    needs: design-2
-    if: always() && needs.design-2.result != 'skipped'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/factory-budget-settle.yml
-    with:
-      key: ${{ github.run_id }}-${{ github.run_attempt }}-design-2
-    secrets:
-      FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
-
-  trial-2:
-    needs: [design-2, design-2-budget]
-    uses: ./.github/workflows/factory-setup-trial.yml
-    with:
-      round: 2
-    secrets: inherit
-
-  design-3:
-    needs: [plan, trial-2]
-    if: needs.trial-2.outputs.met != 'true'
-    # What the compiled agent's own jobs request; checked against the lock.
-    permissions:
-      actions: read
-      checks: read
-      contents: read
-      id-token: write
-      issues: write
-      pull-requests: write
-    uses: ./.github/workflows/factory-setup-agent.lock.yml
-    with:
-      budget_key: ${{ github.run_id }}-${{ github.run_attempt }}-design-3
-      model: ${{ needs.plan.outputs.model_builder }}
-      round: 3
-      amend: ${{ inputs.amend }}
-    secrets: inherit
-
-  # Charge design-3's budget hold with what gh-aw measured, before the next
-  # agent step can start.
-  design-3-budget:
-    needs: design-3
-    if: always() && needs.design-3.result != 'skipped'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/factory-budget-settle.yml
-    with:
-      key: ${{ github.run_id }}-${{ github.run_attempt }}-design-3
-    secrets:
-      FACTORY_APP_PRIVATE_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
-
-  trial-3:
-    needs: [design-3, design-3-budget]
-    uses: ./.github/workflows/factory-setup-trial.yml
-    with:
-      round: 3
-    secrets: inherit
-
-  # Runs whenever at least one round was designed and tried. Freezes the best
-  # measured round and opens the setup pull request.
-  freeze:
-    needs: [trial-1, trial-2, trial-3]
-    if: always() && needs.trial-1.result == 'success'
+  start:
+    name: Start setup
+    needs: ready
+    if: needs.ready.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Fetch the factory runner from the default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: .factory-trusted
@@ -206,107 +86,29 @@ jobs:
           cp -R .factory-trusted/.factory/bin/. "$RUNNER_TEMP/bsf/"
           rm -rf .factory-trusted
           echo "$RUNNER_TEMP/bsf" >> "$GITHUB_PATH"
+          chmod +x "$RUNNER_TEMP/bsf/"*
           "$RUNNER_TEMP/bsf/bsf" --version
-      - name: Fetch every round
-        uses: actions/download-artifact@v4
-        with:
-          pattern: '*-round-*'
-          path: ${{ runner.temp }}/rounds
-      - name: Freeze the best measured round
-        id: freeze
-        shell: bash
+      - name: Stop if the credentials this job needs are missing
         env:
-          ROUNDS_DIR: ${{ runner.temp }}/rounds
-        run: |
-          rounds=""
-          for n in 1 2 3; do
-            c="$ROUNDS_DIR/setup-round-$n/manifest.json"; t="$ROUNDS_DIR/trial-round-$n/trial.json"
-            if [ -f "$c" ] && [ -f "$t" ]; then rounds="${rounds:+$rounds,}$c:$t"; fi
-          done
-          bsf sandbox freeze --rounds "$rounds" --out "$RUNNER_TEMP/manifest.json"
-      - name: Mint a token to open the setup pull request
+          HAS_MODEL: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_APP_ID: ${{ vars.FACTORY_APP_CLIENT_ID != '' }}
+          HAS_APP_KEY: ${{ secrets.FACTORY_APP_PRIVATE_KEY != '' }}
+        run: bsf credentials check --need app,model
+      - name: Mint a token
         id: token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ vars.FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.FACTORY_APP_PRIVATE_KEY }}
           permission-contents: write
-          permission-pull-requests: write
-          # write: factory/pr-report on the PR; issues: the continued proof.
-          permission-checks: write
+          permission-actions: write
           permission-issues: write
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
-      - name: Open the setup pull request
-        shell: bash
+      - name: Start the first steps
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-          ROUNDS_DIR: ${{ runner.temp }}/rounds
-          CHOSEN: ${{ steps.freeze.outputs.chosen }}
-          TIER: ${{ steps.freeze.outputs.tier }}
-          AMEND: ${{ inputs.amend }}
           FACTORY_SANDBOX_ENV: ${{ secrets.FACTORY_SANDBOX_ENV }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          design="$ROUNDS_DIR/setup-round-$CHOSEN"
-          mkdir -p .factory/sandbox .factory/definition/context
-          cp "$RUNNER_TEMP/manifest.json" .factory/sandbox/manifest.json
-          if [ -d "$design/stubs" ]; then rm -rf .factory/sandbox/stubs; cp -R "$design/stubs" .factory/sandbox/stubs; fi
-          if [ -f "$design/research-domains.txt" ]; then cp "$design/research-domains.txt" .factory/sandbox/research-domains.txt; fi
-          # An amendment changes the sandbox only; the context stays the
-          # user's once it has been merged.
-          if [ -z "$AMEND" ] && [ -d "$design/context" ]; then cp "$design/context/"*.md .factory/definition/context/; fi
-          # The setup agent's checker configuration. It may not reach the
-          # factory's own files or the workflows; the PR is reviewed in full.
-          if [ -z "$AMEND" ] && [ -s "$design/guardrails.patch" ]; then
-            if grep -E '^(\+\+\+|---) [ab]/(\.github|\.factory)/' "$design/guardrails.patch"; then
-              echo "::warning::guardrails.patch touches .github/ or .factory/; it is left out"
-            elif git apply --index "$design/guardrails.patch"; then
-              echo "applied the guardrails patch"
-            else
-              echo "::warning::guardrails.patch did not apply; it is left out"
-            fi
-          fi
-          # Baseline what the repo's checkers report today, with the rules
-          # just installed, from inside the sandbox that was frozen: the
-          # ratchet starts here, and gardening's work is everything above zero.
-          guard=""
-          if [ -z "$AMEND" ]; then
-            if bsf sandbox start && bsf guardrails record > "$RUNNER_TEMP/baseline.txt"; then
-              guard="$(head -1 "$RUNNER_TEMP/baseline.txt")"
-            else
-              guard="the baseline could not be recorded; the static gate starts from zero"
-            fi
-            if [ -f "$design/guardrails.json" ]; then
-              guard="$guard. Rules: $(jq -r '"\(.installed // [] | length) installed, \(.skipped // [] | length) left out"' "$design/guardrails.json")"
-            fi
-          fi
-          branch="factory/setup-${GITHUB_RUN_ID}"
-          git config user.name "factory[bot]"
-          git config user.email "factory[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add .factory
-          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          if [ -z "$AMEND" ]; then title="Set up the software factory"; else title="Amend the factory's sandbox"; fi
-          git commit -q -m "$title (sandbox tier: $TIER)"
-          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
-          # The PR is rendered from the setup agent's report, with the trial's
-          # screenshot of the app in the frozen sandbox first: proof and
-          # diagrams before prose, the full detail one link away.
-          jq -n --arg tier "$TIER" --arg guard "$guard" --arg run "$RUN_URL" '{
-            focus: ([
-              { title: "What the sandbox can exercise", detail: ("It reached tier " + $tier + " when the runner brought it up and measured it. .factory/sandbox/manifest.json says what it runs, what it can and cannot exercise, and every round that was tried.") },
-              { title: "No credential of yours is in it", detail: "Every value is local, fake, a throwaway service, or a named test-mode secret." }
-            ] + (if $guard == "" then [] else [{ title: "Guardrails", detail: ($guard + "; existing violations are baselined per file, not fixed here, and gardening clears them in small PRs.") }] end)),
-            links: [{ label: "Every round, and its logs", url: $run }]
-          }' > "$RUNNER_TEMP/report-extra.json"
-          bsf report setup --dir "$design/report" --trial-dir "$ROUNDS_DIR/trial-round-$CHOSEN" --tier "$TIER" \
-            --extra "$RUNNER_TEMP/report-extra.json" --out "$RUNNER_TEMP/pr-body.md"
-          pr=$(gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="$title" -f head="$branch" \
-            -f base="${{ github.event.repository.default_branch }}" -F "body=@$RUNNER_TEMP/pr-body.md" --jq .number)
-          echo "opened #$pr"
-          if [ -f "$RUNNER_TEMP/pr-body.md.continued.md" ]; then
-            gh api "repos/${GITHUB_REPOSITORY}/issues/$pr/comments" -F "body=@$RUNNER_TEMP/pr-body.md.continued.md" > /dev/null
-          fi
-          bsf report check --pr "$pr" --problems "$RUNNER_TEMP/pr-body.md.problems.json"
+          AMEND: ${{ inputs.amend }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bsf setup start
