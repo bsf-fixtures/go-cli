@@ -1,6 +1,6 @@
 {
   "schema": "ledger/1",
-  "updated_at": "2026-12-07T05:43:34.671Z",
+  "updated_at": "2026-12-07T05:44:14.781Z",
   "open": [
     {
       "work_item": "wi_01M7Z7DACK3FBVDMX3XHEWT52Z",
@@ -28,7 +28,8 @@
       "created_at": "2026-11-21T18:13:02.980Z",
       "fingerprint": "sha256:0ac9aa8fdfa73d270bca85d29428ee31381a098490377eeb9037115880d5a1ca",
       "pr": 34,
-      "source_ref": "#21"
+      "source_ref": "#21",
+      "last_error": null
     },
     {
       "work_item": "wi_01M7ZZPE21F5TT1WA6M68Z0Z55",
