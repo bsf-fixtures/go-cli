@@ -1,6 +1,6 @@
 {
   "schema": "index/1",
-  "updated_at": "2026-12-07T20:38:14.714Z",
+  "updated_at": "2026-12-08T03:03:38.924Z",
   "factory": {
     "runner": "0.9.0-rc.2 source",
     "harness": "claude-code"
@@ -72,7 +72,7 @@
   },
   "health": {
     "sandbox_profile": "docker",
-    "last_review": "rev_20261122",
+    "last_review": "rev_20261207",
     "enforcement": "audit",
     "gardening_schedule_active": true
   }
