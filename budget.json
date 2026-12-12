@@ -7,7 +7,17 @@
     "product_work": 0.3602,
     "review": 0.0793
   },
-  "inflight": [],
+  "inflight": [
+    {
+      "key": "49040426993-1-score",
+      "pipeline": "review",
+      "role": "scorer",
+      "model": "claude-haiku-5-5",
+      "agent_ceiling_usd": 0.5,
+      "detection_ceiling_usd": 0.5,
+      "started_at": "2026-12-12T23:31:02.364Z"
+    }
+  ],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -52,7 +62,7 @@
     "48685240405-1-score",
     "48909563904-1-score"
   ],
-  "updated_at": "2026-12-12T01:03:35.997Z",
+  "updated_at": "2026-12-12T23:31:02.364Z",
   "recent": [
     {
       "role": "scorer",
