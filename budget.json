@@ -5,19 +5,9 @@
     "definition": 1.1365,
     "conflict": 0.4336,
     "product_work": 0.3602,
-    "review": 0.0793
+    "review": 0.0907
   },
-  "inflight": [
-    {
-      "key": "49040426993-1-score",
-      "pipeline": "review",
-      "role": "scorer",
-      "model": "claude-haiku-5-5",
-      "agent_ceiling_usd": 0.5,
-      "detection_ceiling_usd": 0.5,
-      "started_at": "2026-12-12T23:31:02.364Z"
-    }
-  ],
+  "inflight": [],
   "settled": [
     "44951031834-1-triage",
     "44951424102-1-triage",
@@ -60,14 +50,20 @@
     "48147269069-1-score",
     "48425152704-1-score",
     "48685240405-1-score",
-    "48909563904-1-score"
+    "48909563904-1-score",
+    "49040426993-1-score"
   ],
-  "updated_at": "2026-12-12T23:31:02.364Z",
+  "updated_at": "2026-12-12T23:35:12.280Z",
   "recent": [
     {
       "role": "scorer",
       "usd": 0.011,
       "at": "2026-12-12T01:03:35.997Z"
+    },
+    {
+      "role": "scorer",
+      "usd": 0.0114,
+      "at": "2026-12-12T23:35:12.280Z"
     }
   ]
 }
