@@ -1,0 +1,14 @@
+{
+  "role": "score",
+  "run_id": "49178010911",
+  "attempt": 1,
+  "at": "2026-12-13T23:25:15.183Z",
+  "cost_usd": 0.0105,
+  "duration_sec": 238,
+  "model": "claude-haiku-5-5",
+  "tokens": {
+    "in": 8,
+    "out": 882,
+    "cached": 80446
+  }
+}
